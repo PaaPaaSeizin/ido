@@ -24,12 +24,17 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--white);font-fami
 #gaugeBar{height:14px;background:#17233c;margin-top:4px;border:1px solid rgba(255,255,255,.15)}
 #gaugeFill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .15s}
 #warnText{font-size:12px;font-weight:700;color:#ffd166;min-height:16px;margin-top:3px}
-#guide{position:absolute;left:50%;transform:translateX(-50%);bottom:228px;z-index:6;max-width:min(680px,92vw);background:rgba(0,40,60,.88);border:1px solid var(--cyan);color:#dffaff;padding:10px 16px;font-size:clamp(13px,2.4vw,16px);font-weight:700;text-align:center;box-shadow:0 0 25px rgba(0,234,255,.35);display:none}
+#guide{position:absolute;left:50%;transform:translateX(-50%);bottom:196px;z-index:6;max-width:min(680px,92vw);background:rgba(0,40,60,.88);border:1px solid var(--cyan);color:#dffaff;padding:10px 16px;font-size:clamp(13px,2.4vw,16px);font-weight:700;text-align:center;box-shadow:0 0 25px rgba(0,234,255,.35);display:none}
 #feedback{position:absolute;left:50%;transform:translateX(-50%);top:22%;z-index:6;max-width:min(640px,92vw);background:rgba(3,6,17,.88);border:1px solid var(--pink);padding:10px 18px;font-size:clamp(14px,2.6vw,18px);font-weight:900;text-align:center;display:none;box-shadow:0 0 25px rgba(240,43,255,.35)}
-#prompt{position:absolute;left:50%;transform:translateX(-50%);bottom:190px;z-index:6;background:rgba(3,6,17,.85);border:1px solid var(--cyan);padding:8px 14px;font-size:clamp(12px,2.2vw,15px);display:none;text-align:center;line-height:1.9}
+#prompt{position:absolute;left:50%;transform:translateX(-50%);bottom:176px;z-index:6;background:rgba(3,6,17,.85);border:1px solid var(--cyan);padding:8px 14px;font-size:clamp(12px,2.2vw,15px);display:none;text-align:center;line-height:1.9}
 #prompt b{color:var(--cyan)}
 #minimap{position:absolute;right:12px;top:86px;z-index:5;border:1px solid var(--line);background:rgba(3,6,17,.75)}
 #compass{position:absolute;right:12px;top:248px;z-index:5;font-size:12px;color:var(--cyan);background:rgba(3,6,17,.6);border:1px solid var(--line);padding:4px 10px;display:none}
+#navInd{position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:6;background:rgba(3,6,17,.65);border:1px solid var(--line);padding:9px 4px;text-align:center;display:none;pointer-events:none;width:54px}
+#navArrow{font-size:24px;line-height:1;display:block;color:#ffd166}
+#navDist{font-size:10px;color:var(--white);margin-top:4px;line-height:1.3}
+#squeezeFloat{position:absolute;right:12px;bottom:16px;z-index:8;display:none;min-height:58px;min-width:124px;padding:14px 20px;font-size:17px;font-weight:900;letter-spacing:1px;border-radius:12px;border:1px solid #ffd166;background:rgba(64,42,0,.88);color:#ffd166;cursor:pointer;touch-action:none;box-shadow:0 0 18px rgba(255,209,102,.35)}
+#squeezeFloat.show{display:block}
 #topBtns{position:absolute;right:12px;bottom:228px;z-index:7;display:flex;gap:8px}
 .sysbtn{pointer-events:auto;border:1px solid var(--cyan);background:rgba(0,80,180,.25);color:var(--cyan);font-size:12px;letter-spacing:1px;padding:9px 13px;cursor:pointer;font-weight:700}
 .sysbtn:hover{background:var(--cyan);color:#00101b}
@@ -65,7 +70,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--white);font-fami
 .center{text-align:center}
 .rankBig{font-size:56px;font-weight:900;color:#ffd166;text-shadow:0 0 25px rgba(255,209,102,.6)}
 .hidden{display:none !important}
-#doorCard{position:absolute;left:50%;transform:translateX(-50%);bottom:224px;z-index:8;width:min(430px,94vw);background:rgba(3,6,17,.9);border:1px solid var(--cyan);box-shadow:0 0 28px rgba(0,234,255,.35);padding:10px 12px 12px;display:none}
+#doorCard{position:absolute;left:50%;transform:translateX(-50%);bottom:186px;z-index:8;width:min(430px,94vw);background:rgba(3,6,17,.9);border:1px solid var(--cyan);box-shadow:0 0 28px rgba(0,234,255,.35);padding:10px 12px 12px;display:none}
 #doorCard.show{display:block}
 @keyframes gameBtnPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 #doorCardHead{font-weight:900;letter-spacing:2px;color:var(--cyan);font-size:13px;margin-bottom:6px}
@@ -78,9 +83,16 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--white);font-fami
 #doorEnterBtn{flex:1.5}
 #doorEnterBtn.go{background:linear-gradient(145deg,rgba(43,255,136,.4),rgba(0,180,90,.35));border-color:var(--ok);color:#eafff3;box-shadow:0 0 22px rgba(43,255,136,.45);animation:gameBtnPulse 1.4s ease-in-out infinite}
 .doorCardBtns button:disabled{opacity:.45;cursor:default;animation:none}
-body.cardOn #guide{bottom:520px}
-@media(max-width:700px){#doorCard{bottom:212px}body.cardOn #guide{bottom:500px}}
-@media(max-width:700px){#minimap{width:104px;height:104px}#compass{top:198px}#gaugeBox{top:78px}#prompt{bottom:196px}#guide{bottom:250px}}
+body.cardOn #guide{bottom:470px}
+@media(max-width:700px){#doorCard{bottom:186px}body.cardOn #guide{bottom:450px}}
+@media(max-width:700px){#minimap{width:104px;height:104px}#compass{top:198px}#gaugeBox{top:78px}#prompt{bottom:182px}#guide{bottom:210px}}
+@media (orientation:portrait){
+  #gaugeBox{top:76px;left:12px;right:12px;min-width:0;padding:6px 10px}
+  #faceBox{width:40px;height:40px;flex:0 0 40px;font-size:22px}
+  #minimap{width:84px;height:84px;top:158px}
+  #objective{font-size:13px;padding:5px 8px}
+  #doorCard{bottom:186px}
+}
 </style>
 </head>
 <body>
@@ -104,6 +116,7 @@ body.cardOn #guide{bottom:520px}
 
   <canvas id="minimap" width="150" height="150"></canvas>
   <div id="compass">最寄りの未確認ドア：<span id="compassArrow">↑</span></div>
+  <div id="navInd"><span id="navArrow">▲</span><div id="navDist"></div></div>
 
   <div id="guide"></div>
   <div id="feedback"></div>
@@ -119,6 +132,8 @@ body.cardOn #guide{bottom:520px}
     </div>
   </div>
 
+  <button id="squeezeFloat" type="button">締める</button>
+
   <div id="topBtns">
     <button class="sysbtn" id="bgmBtn" type="button">BGM OFF</button>
     <button class="sysbtn" id="helpBtn" type="button">？ 説明</button>
@@ -127,12 +142,6 @@ body.cardOn #guide{bottom:520px}
 
   <div id="controls">
     <div id="stick"><div id="stickKnob">✥</div></div>
-    <div class="acts">
-      <button class="actbtn" id="peekBtn" type="button">のぞく<small>ドア下を大きく見る</small></button>
-      <button class="actbtn" id="knockBtn" type="button">ノック<small>返事を聞く</small></button>
-      <button class="actbtn" id="openBtn" type="button">開ける<small>空きだと思ったら勝負</small></button>
-      <button class="actbtn" id="squeezeBtn" type="button">締める<small>その場で堪える（1手）</small></button>
-    </div>
   </div>
 
   <!-- START / HELP -->
@@ -150,10 +159,10 @@ body.cardOn #guide{bottom:520px}
       <table>
         <tr><td>歩く</td><td>左下の<b>スティック</b>を倒す。倒した方向に、倒した量に応じた速さで歩きます（向いている方向が基準）</td></tr>
         <tr><td>視点</td><td>画面の右側を<b>指でドラッグ</b>。視点がヌルヌルと滑らかに付いてきます。上下にドラッグすると見上げる／見下ろすもできます</td></tr>
-        <tr><td>のぞく</td><td>ドアに近づくと、<b>ドア下の隙間が自動で浮かび上がって表示</b>されます（そのドア初回のみゲージ +0.5）。大きな「入る」ボタンもそこに出ます。「のぞく」ボタンで大きくも見られます</td></tr>
-        <tr><td>開ける</td><td>空きだと判断したら「開ける」ボタン（ドアのカードでは「入る」）。使用中のドアを開けると大ショック（ゲージ大幅アップ）なので、のぞいてから開けるのが安全</td></tr>
-        <tr><td>ノック</td><td>「ノック」ボタン。返事があれば使用中、無反応なら空きの可能性大。ただしゲージ +1、使用中だとショック +3</td></tr>
-        <tr><td>締める</td><td>「締める」ボタン。その場で堪えて1手過ごす（ゲージ +0.3）。使用中のトイレは時間が経つと空くことがあります</td></tr>
+        <tr><td>のぞく</td><td>ドアに近づくと、<b>ドア下の隙間が自動で浮かび上がって表示</b>されます（そのドア初回のみゲージ +0.5）。大きな「入る」ボタンもそこに出ます。カードのドア下の絵をタップすると大きく見られます</td></tr>
+        <tr><td>開ける</td><td>空きだと判断したら、ドアのカードの「入る」ボタン。使用中のドアを開けると大ショック（ゲージ大幅アップ）なので、のぞいてから開けるのが安全</td></tr>
+        <tr><td>ノック</td><td>ドアのカードの「ノックする」ボタン。返事があれば使用中、無反応なら空きの可能性大。ただしゲージ +1、使用中だとショック +3</td></tr>
+        <tr><td>締める</td><td>便意ゲージが50%以上になると、画面右下に「締める」ボタンが出ます。その場で堪えて1手過ごす（ゲージ +0.3）。使用中のトイレは時間が経つと空くことがあります</td></tr>
       </table>
 
       <h2>ドア下の読み方（最重要）</h2>
@@ -236,7 +245,7 @@ function mulberry32(seed){ let a=seed>>>0; return function(){ a|=0; a=(a+0x6D2B7
 const COST = { normal:2.0, stairs:3.5, corridor:1.6, wait:0.8, squeeze:0.3, peek:0.5, knock:1.0, knockShock:3.0, openShock:10.0 };
 const PERKS = [
   {id:"muscle", name:"括約筋強化", desc:"すべてのゲージ上昇が15%減る（重ねがけ可）"},
-  {id:"sensor", name:"近場センサー", desc:"最寄りの未確認ドアの方角が常時表示される"},
+  {id:"sensor", name:"近場センサー", desc:"全ての個室ドアの場所がミニマップに表示される"},
   {id:"squeeze", name:"締め上手", desc:"「締める」のゲージ上昇が0になる"},
   {id:"pants", name:"替えパンツ", desc:"漏れそうになっても1回だけ助かる（重ねがけ可）"},
   {id:"peekpro", name:"のぞき上手", desc:"「のぞく」のゲージ上昇が0になる"},
@@ -245,9 +254,9 @@ const PERKS = [
 ];
 
 function floorConfig(f){
-  if(f===1) return { size:0, doors:3, rate:0.5, tutorial:true };
-  const size=Math.min(15, 9+Math.floor((f-1)/1));
-  return { size:(size%2===0?size+1:size), doors:Math.min(7, 3+Math.floor(f/2)), rate:1+0.07*(f-1), tutorial:false };
+  if(f===1) return { size:0, doors:4, rate:0.5, tutorial:true };
+  let size=Math.min(25, 19+(f-1)); if(size%2===0) size++;
+  return { size, toiletRooms:(f>=4?3:2), stalls:4, rate:1+0.07*(f-1), tutorial:false };
 }
 
 /* --- maze carve (recursive backtracker on odd grid) --- */
@@ -301,37 +310,103 @@ function buildTerrain(g,rand){
   return t;
 }
 
-/* --- floor generation with guarantees --- */
+/* --- floor generation: blocky building (rooms + simple wide corridors) ---
+   The floor is a set of chunky rectangular rooms joined by short, wide
+   (2-tile) corridors in a ring plus a chord or two: loops, almost no dead
+   ends -- a building floor plan, not a maze. 2-3 of the rooms are restrooms,
+   each with a row of ~4 stall doors along one wall (like a real restroom).
+   Guarantees (verified in tests): the stall nearest to spawn is always
+   occupied, at least one stall is vacant, every floor cell is reachable. */
+function buildBuilding(W,H,cfg,rand,f){
+  const g=[]; for(let y=0;y<H;y++) g.push(new Array(W).fill(1));
+  const rooms=[]; let tries=0;
+  const wantRooms=(W>=23?6:5)+Math.floor(rand()*2);
+  while(rooms.length<wantRooms&&tries++<200){
+    const w=4+Math.floor(rand()*3), h=4+Math.floor(rand()*3);
+    const x=1+Math.floor(rand()*Math.max(1,(W-w-2))), y=1+Math.floor(rand()*Math.max(1,(H-h-2)));
+    if(x+w>W-1||y+h>H-1) continue;
+    let ok=true;
+    for(const r of rooms){ if(x<r.x+r.w+1&&x+w+1>r.x&&y<r.y+r.h+1&&y+h+1>r.y){ ok=false; break; } }
+    if(!ok) continue;
+    rooms.push({x,y,w,h,cx:x+(w>>1),cy:y+(h>>1)});
+  }
+  if(rooms.length<cfg.toiletRooms+3) return null;
+  const roomCells=new Set();
+  for(const r of rooms) for(let y=r.y;y<r.y+r.h;y++) for(let x=r.x;x<r.x+r.w;x++){ g[y][x]=0; roomCells.add(x+","+y); }
+  function carveH(x1,x2,y){ const a=Math.min(x1,x2),b=Math.max(x1,x2); for(let x=a;x<=b;x++){ g[y][x]=0; if(y+1<=H-2) g[y+1][x]=0; } }
+  function carveV(y1,y2,x){ const a=Math.min(y1,y2),b=Math.max(y1,y2); for(let y=a;y<=b;y++){ g[y][x]=0; if(x+1<=W-2) g[y][x+1]=0; } }
+  function connect(a,b){ carveH(a.cx,b.cx,a.cy); carveV(a.cy,b.cy,b.cx); }
+  const n=rooms.length;
+  for(let i=0;i<n;i++) connect(rooms[i],rooms[(i+1)%n]);
+  if(n>3){ connect(rooms[0],rooms[2]); if(rand()<0.7) connect(rooms[1],rooms[3]); }
+  /* one row of stall doors along a restroom wall; front cells are inside the room */
+  function stallSide(r,side){
+    const cells=[];
+    if(side==="N"){ const wy=r.y-1; if(wy<1) return null;
+      for(let x=r.x;x<r.x+r.w;x++) if(g[wy][x]===1&&g[wy-1][x]===1) cells.push({x,y:wy,fx:x,fy:r.y,axis:"x"});
+    } else if(side==="S"){ const wy=r.y+r.h; if(wy>H-2) return null;
+      for(let x=r.x;x<r.x+r.w;x++) if(g[wy][x]===1&&g[wy+1][x]===1) cells.push({x,y:wy,fx:x,fy:r.y+r.h-1,axis:"x"});
+    } else if(side==="W"){ const wx=r.x-1; if(wx<1) return null;
+      for(let y=r.y;y<r.y+r.h;y++) if(g[y][wx]===1&&g[y][wx-1]===1) cells.push({x:wx,y,fx:r.x,fy:y,axis:"y"});
+    } else { const wx=r.x+r.w; if(wx>W-2) return null;
+      for(let y=r.y;y<r.y+r.h;y++) if(g[y][wx]===1&&g[y][wx+1]===1) cells.push({x:wx,y,fx:r.x+r.w-1,fy:y,axis:"y"});
+    }
+    let best=[],run=[];
+    for(const c of cells){ const prev=run[run.length-1];
+      if(prev&&((c.axis==="x"&&c.x===prev.x+1)||(c.axis==="y"&&c.y===prev.y+1))) run.push(c);
+      else { if(run.length>best.length) best=run; run=[c]; } }
+    if(run.length>best.length) best=run;
+    if(best.length<3) return null;
+    const take=Math.min(cfg.stalls,best.length), off=Math.floor((best.length-take)/2);
+    return best.slice(off,off+take).map(c=>({x:c.x,y:c.y,fx:c.fx,fy:c.fy}));
+  }
+  const cand=rooms.slice(1).sort(()=>rand()-0.5);
+  const toiletRooms=cand.slice(0,cfg.toiletRooms);
+  let stalls=[];
+  for(const r of toiletRooms){
+    let placed=null;
+    for(const side of ["N","S","W","E"].sort(()=>rand()-0.5)){ placed=stallSide(r,side); if(placed) break; }
+    if(!placed) return null;
+    stalls=stalls.concat(placed);
+  }
+  if(stalls.length<6) return null;
+  const sx=rooms[0].cx, sy=rooms[0].cy;
+  const dist=bfsDistances(g,sx,sy);
+  let floorCount=0,reachCount=0;
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(g[y][x]===0){ floorCount++; if(dist[y][x]>=0) reachCount++; }
+  if(reachCount!==floorCount) return null;
+  for(const d of stalls){ d.d=dist[d.fy][d.fx]; if(d.d<0) return null; }
+  const doors=assignStatuses(stalls,rand,f);
+  /* strict guarantee, ties included: EVERY stall at the minimum distance is
+     occupied; if that removed the last vacant, the farthest stall becomes it */
+  const minD=Math.min.apply(null,doors.map(d=>d.d));
+  for(const d of doors){ if(d.d===minD&&d.status!=="occupied"){ d.status="occupied"; d.queue=false; if(!d.freeIn) d.freeIn=15+Math.floor(rand()*26); } }
+  if(!doors.some(d=>d.status==="vacant")){
+    const far=doors.filter(d=>d.d>minD).sort((a,b)=>b.d-a.d)[0];
+    if(far){ far.status="vacant"; far.freeIn=0; }
+  }
+  for(const d of doors) g[d.y][d.x]=2;
+  const wallKind=[];
+  for(let y=0;y<H;y++){ const row=[]; for(let x=0;x<W;x++){ let k=0;
+    if(g[y][x]===1){ for(let dy=-1;dy<=1&&!k;dy++) for(let dx=-1;dx<=1;dx++){ if(roomCells.has((x+dx)+","+(y+dy))){ k=1; break; } } }
+    row.push(k); } wallKind.push(row); }
+  return { grid:g, doors, spawnCell:[sx,sy], wallKind };
+}
 function generateFloor(f,seed){
   const cfg=floorConfig(f), rand=mulberry32(seed>>>0||1);
   if(cfg.tutorial) return tutorialFloor();
-  const w=cfg.size,h=cfg.size;
-  for(let attempt=0;attempt<60;attempt++){
-    const g=carveMaze(w,h,rand);
-    const spawn=[1,1];
-    const dist=bfsDistances(g,spawn[0],spawn[1]);
-    /* door candidates: wall cell with a floor neighbour, wall behind it */
-    const cand=[];
-    for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++){ if(g[y][x]!==1) continue;
-      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
-        const fx=x+dx,fy=y+dy,bx=x-dx,by=y-dy;
-        if(g[fy]&&g[fy][fx]===0&&g[by]&&g[by][bx]===1&&dist[fy][fx]>=0){ cand.push({x,y,fx,fy,d:dist[fy][fx]}); break; } } }
-    /* space doors out */
-    cand.sort(()=>rand()-0.5);
-    const chosen=[];
-    for(const c of cand){ if(chosen.length>=cfg.doors) break;
-      if(chosen.every(o=>Math.abs(o.x-c.x)+Math.abs(o.y-c.y)>=3)) chosen.push(c); }
-    if(chosen.length<cfg.doors) continue;
-    /* every door's front cell must be reachable (it is, by dist>=0) */
-    const doors=assignStatuses(chosen,rand,f);
-    for(const d of doors) g[d.y][d.x]=2; /* mark door cells in the grid (solid, raycast type 2) */
-    const terrain=buildTerrain(g,rand);
-    const rival=makeRival(g,doors,spawn,f,rand);
-    return { grid:g, terrain, doors, spawn:{x:spawn[0]+0.5,y:spawn[1]+0.5}, cfg, rival };
+  const W=cfg.size,H=cfg.size;
+  for(let attempt=0;attempt<80;attempt++){
+    const b=buildBuilding(W,H,cfg,rand,f);
+    if(!b) continue;
+    const terrain=buildTerrain(b.grid,rand);
+    const rival=makeRival(b.grid,b.doors,b.spawnCell,f,rand);
+    return { grid:b.grid, terrain, doors:b.doors, spawn:{x:b.spawnCell[0]+0.5,y:b.spawnCell[1]+0.5}, cfg, rival, wallKind:b.wallKind };
   }
   /* fallback: should not happen, but never return an unwinnable floor */
   return generateFloor(f,(seed^0x9e3779b9)>>>0);
 }
+
 
 function assignStatuses(chosen,rand,f){
   const doors=chosen.map(c=>({x:c.x,y:c.y,fx:c.fx,fy:c.fy,d:c.d,status:"vacant",known:false,freeIn:0,age:0,queue:false}));
@@ -360,35 +435,36 @@ function makeRival(g,doors,spawn,f,rand){
   return { x:far[0], y:far[1], active:true, moveEvery:2, counter:0 };
 }
 
-/* --- tutorial floor (fixed) --- */
+/* --- tutorial floor (fixed): entrance hall + one restroom with 4 stalls
+   in a row along its wall. Nearest stall is occupied, the farthest is the
+   one vacant stall. Enter the restroom through the gap, check stalls from
+   the row of front cells below the doors. --- */
 function tutorialFloor(){
   const rows=[
     "###############",
     "#.............#",
     "#.............#",
-    "##D####.###D###",
-    "#.............#",
-    "#.............#",
-    "#####D####.####",
+    "##D#D#D#D##.###",
     "#.............#",
     "#.............#",
     "#.............#",
     "###############"
   ];
-  const g=[],doors=[]; let di=0;
-  const statuses=["occupied","occupied","vacant"];
+  const g=[],stallPos=[];
   for(let y=0;y<rows.length;y++){ const row=[];
     for(let x=0;x<rows[y].length;x++){ const ch=rows[y][x];
-      if(ch==="D"){ row.push(2); doors.push({x,y,fx:x,fy:y-1,d:0,status:statuses[di],known:false,freeIn:(statuses[di]==="occupied"?25:0),age:0,queue:false}); di++; }
+      if(ch==="D"){ row.push(2); stallPos.push({x,y}); }
       else row.push(ch==="#"?1:0); }
     g.push(row); }
-  /* door front cells: D1,D2 approached from above (fy=y-1); D3 from above too */
-  doors.forEach(d=>{ d.fx=d.x; d.fy=d.y-1; });
   const dist=bfsDistances(g,1,1);
-  doors.forEach(d=>{ d.d=dist[d.fy][d.fx]; });
-  const terrain=[]; for(let y=0;y<g.length;y++){ terrain.push(new Array(g[0].length).fill("normal")); }
-  return { grid:g, terrain, doors, spawn:{x:1.5,y:1.5}, cfg:floorConfig(1), rival:null };
+  const doors=stallPos.map(p=>({x:p.x,y:p.y,fx:p.x,fy:p.y+1,d:dist[p.y+1][p.x],status:"occupied",known:false,freeIn:25,age:0,queue:false}));
+  doors.sort((a,b)=>a.d-b.d);
+  doors[doors.length-1].status="vacant"; doors[doors.length-1].freeIn=0;
+  const terrain=[]; for(let y=0;y<g.length;y++) terrain.push(new Array(g[0].length).fill("normal"));
+  const wallKind=[]; for(let y=0;y<g.length;y++){ const row=[]; for(let x=0;x<g[0].length;x++) row.push(y===3&&g[y][x]===1?1:0); wallKind.push(row); }
+  return { grid:g, terrain, doors, spawn:{x:1.5,y:1.5}, cfg:floorConfig(1), rival:null, wallKind };
 }
+
 
 /* --- peek: THE rule --- */
 function peekData(door){
@@ -496,23 +572,34 @@ const GL=window.GL, $=id=>document.getElementById(id);
 const view=$("view"), vtx=view.getContext("2d");
 const mini=$("minimap"), mtx=mini.getContext("2d");
 let VW=0,VH=0;
-function resize(){ const dpr=Math.min(devicePixelRatio||1,1.5); VW=Math.floor(innerWidth/2); VH=Math.floor(innerHeight/2); view.width=VW; view.height=VH; view.style.width=innerWidth+"px"; view.style.height=innerHeight+"px"; }
+function resize(){
+  const iw=innerWidth, ih=innerHeight;
+  const scale=Math.min(devicePixelRatio||1,2);
+  VW=Math.max(2,Math.min(1600,Math.round(iw*scale)));
+  VH=Math.max(2,Math.round(VW*ih/Math.max(1,iw)));
+  view.width=VW; view.height=VH;
+  view.style.width=iw+"px"; view.style.height=ih+"px";
+}
 addEventListener("resize",resize); resize();
 
-/* ---------- procedural textures (64x64) ---------- */
-function makeTex(fn){ const c=document.createElement("canvas"); c.width=64; c.height=64; fn(c.getContext("2d")); return c; }
+/* ---------- procedural textures (128x128) ---------- */
+function makeTex(fn){ const c=document.createElement("canvas"); c.width=128; c.height=128; fn(c.getContext("2d")); return c; }
 const TEX={
-  wall: makeTex(x=>{ x.fillStyle="#16294d"; x.fillRect(0,0,64,64); x.fillStyle="#101d38"; x.fillRect(0,32,64,2); x.fillRect(32,0,2,32); x.fillRect(0,32,2,32); x.fillRect(48,32,2,32);
-    x.fillStyle="rgba(0,234,255,.5)"; x.fillRect(0,0,64,2); x.fillStyle="rgba(0,234,255,.16)"; x.fillRect(0,62,64,2); }),
-  door: makeTex(x=>{ x.fillStyle="#3d2b18"; x.fillRect(0,0,64,64); x.fillStyle="#54391e"; x.fillRect(6,6,52,52); x.strokeStyle="#221605"; x.lineWidth=3; x.strokeRect(6,6,52,52);
-    x.fillStyle="#e8f6ff"; x.fillRect(20,10,24,12); x.fillStyle="#0a3d55"; x.font="bold 10px sans-serif"; x.textAlign="center"; x.fillText("WC",32,19);
-    x.fillStyle="#ffd166"; x.beginPath(); x.arc(52,34,3,0,7); x.fill(); }),
+  wall: makeTex(x=>{ x.fillStyle="#1a3160"; x.fillRect(0,0,128,128); x.fillStyle="#14264c"; x.fillRect(0,64,128,4); x.fillRect(64,0,4,64); x.fillRect(0,64,4,64); x.fillRect(96,64,4,64);
+    x.fillStyle="rgba(0,234,255,.55)"; x.fillRect(0,0,128,4); x.fillStyle="rgba(0,234,255,.18)"; x.fillRect(0,124,128,4); }),
+  wallRoom: makeTex(x=>{ x.fillStyle="#274a7d"; x.fillRect(0,0,128,128); x.fillStyle="#2f558c"; x.fillRect(0,0,128,30);
+    x.fillStyle="rgba(255,255,255,.13)"; for(let i=1;i<4;i++){ x.fillRect(i*32,30,2,98); } for(let i=1;i<5;i++){ x.fillRect(0,30+i*24,128,2); }
+    x.fillStyle="rgba(43,255,136,.35)"; x.fillRect(0,22,128,5); x.fillStyle="rgba(0,234,255,.5)"; x.fillRect(0,0,128,3); }),
+  door: makeTex(x=>{ x.fillStyle="#4a3319"; x.fillRect(0,0,128,128); x.fillStyle="#654623"; x.fillRect(12,12,104,104); x.strokeStyle="#2a1a05"; x.lineWidth=6; x.strokeRect(12,12,104,104);
+    x.fillStyle="#e8f6ff"; x.fillRect(40,20,48,24); x.fillStyle="#0a3d55"; x.font="bold 20px sans-serif"; x.textAlign="center"; x.fillText("WC",64,38);
+    x.fillStyle="#ffd166"; x.beginPath(); x.arc(104,68,6,0,7); x.fill(); }),
   doorVacant: null, doorOccupied: null, doorBroken: null
 };
-TEX.doorVacant=makeTex(x=>{ x.drawImage(TEX.door,0,0); x.fillStyle="#2bff88"; x.beginPath(); x.arc(32,4,3,0,7); x.fill(); x.fillStyle="rgba(43,255,136,.25)"; x.fillRect(0,0,64,3); });
-TEX.doorOccupied=makeTex(x=>{ x.drawImage(TEX.door,0,0); x.fillStyle="#ff3355"; x.beginPath(); x.arc(32,4,3,0,7); x.fill(); x.fillStyle="rgba(255,51,85,.3)"; x.fillRect(0,0,64,3); });
-TEX.doorBroken=makeTex(x=>{ x.drawImage(TEX.door,0,0); x.save(); x.translate(32,42); x.rotate(-0.35); x.fillStyle="#ff3355"; x.fillRect(-22,-8,44,16); x.fillStyle="#fff"; x.font="bold 10px sans-serif"; x.textAlign="center"; x.fillText("故障中",0,3); x.restore(); });
+TEX.doorVacant=makeTex(x=>{ x.drawImage(TEX.door,0,0); x.fillStyle="#2bff88"; x.beginPath(); x.arc(64,8,6,0,7); x.fill(); x.fillStyle="rgba(43,255,136,.25)"; x.fillRect(0,0,128,6); });
+TEX.doorOccupied=makeTex(x=>{ x.drawImage(TEX.door,0,0); x.fillStyle="#ff3355"; x.beginPath(); x.arc(64,8,6,0,7); x.fill(); x.fillStyle="rgba(255,51,85,.3)"; x.fillRect(0,0,128,6); });
+TEX.doorBroken=makeTex(x=>{ x.drawImage(TEX.door,0,0); x.save(); x.translate(64,84); x.rotate(-0.35); x.fillStyle="#ff3355"; x.fillRect(-44,-16,88,32); x.fillStyle="#fff"; x.font="bold 20px sans-serif"; x.textAlign="center"; x.fillText("故障中",0,7); x.restore(); });
 function doorTex(d){ if(d.status==="broken") return TEX.doorBroken; if(!d.known) return TEX.door; return d.status==="vacant"?TEX.doorVacant:TEX.doorOccupied; }
+
 
 /* ---------- door-gap drawing (peek + start screen demos share this) ---------- */
 function drawGap(cv,data){
@@ -598,6 +685,8 @@ function updateGaugeUI(){
   faceFallback.textContent = g>=90?"🥵":g>=75?"😖":g>=50?"😟":"😐";
   faceFallback.style.transform="scale("+scale+")";
   document.body.style.transform = g>=90 && S.mode==="playing" ? "translate("+(Math.random()*3-1.5)+"px,"+(Math.random()*3-1.5)+"px)" : "";
+  const sf=$("squeezeFloat");
+  if(sf) sf.classList.toggle("show", S.mode==="playing"&&!S.paused&&g>=50);
 }
 
 /* ---------- floor setup ---------- */
@@ -606,7 +695,7 @@ function startFloor(f){
   S.floor=f;
   const seed=(Date.now()^(f*7919))>>>0;
   S.floorData = f===1 ? GL.tutorialFloor() : GL.generateFloor(f,seed);
-  S.grid=S.floorData.grid; S.doors=S.floorData.doors; S.terrain=S.floorData.terrain; S.rival=S.floorData.rival;
+  S.grid=S.floorData.grid; S.doors=S.floorData.doors; S.terrain=S.floorData.terrain; S.rival=S.floorData.rival; S.wallKind=S.floorData.wallKind||null;
   S.gauge=0; S.juice=false; S.steps=0; S.turnCount=0; S.explored=new Set();
   S.guideStep=0; S.guideDone = f!==1;
   const d0=(f===1?Math.PI/2:0);
@@ -703,26 +792,43 @@ function castRay(angle){
 function render(){
   /* ceiling & floor */
   const grd=vtx.createLinearGradient(0,0,0,VH);
-  grd.addColorStop(0,"#060b1d"); grd.addColorStop(0.5,"#0a1430"); grd.addColorStop(0.52,"#131022"); grd.addColorStop(1,"#05070f");
+  grd.addColorStop(0,"#0a1230"); grd.addColorStop(0.5,"#12204a"); grd.addColorStop(0.52,"#1e1733"); grd.addColorStop(1,"#0a0d1a");
   vtx.fillStyle=grd; vtx.fillRect(0,0,VW,VH);
-  const fov=1.66 /* horizontal FOV ~95deg */, step=2;
+  /* Square-pixel projection: a single projection-plane distance (px) drives
+     both axes, so the image is never stretched or squeezed in any aspect.
+     Portrait uses a slightly narrower hFOV (~82deg) instead of crushing
+     the landscape ~95deg into a tall screen. */
+  const aspect=VW/Math.max(1,VH);
+  const hfov=aspect>=1?1.66:1.43;
+  const proj=(VW/2)/Math.tan(hfov/2);
+  const step=VW>1280?2:1;
   for(let x=0;x<VW;x+=step){
-    const camX=2*x/VW-1, angle=player.dir+Math.atan(camX*Math.tan(fov/2));
+    const angle=player.dir+Math.atan((x-VW/2)/proj);
     const r=castRay(angle);
     const corr=r.dist*Math.cos(angle-player.dir);
-    const lineH=Math.min(VH*3, VH/Math.max(corr,0.05));
+    const lineH=Math.min(VH*3, proj/Math.max(corr,0.05));
     const y0=(VH-lineH)/2+(player.pitch||0)*VH+(player.bobY||0);
-    const tex = r.type===2 ? doorTex(doorAt(r.cellX,r.cellY)||{status:"vacant",known:false}) : TEX.wall;
-    let txCol=Math.floor(r.wallX*64);
+    const tex = r.type===2 ? doorTex(doorAt(r.cellX,r.cellY)||{status:"vacant",known:false})
+              : (S.wallKind&&S.wallKind[r.cellY]&&S.wallKind[r.cellY][r.cellX]) ? TEX.wallRoom : TEX.wall;
+    let txCol=Math.floor(r.wallX*128);
     /* mirror fix: texture runs backwards on these two face orientations, flip the column back
        (side=0 & ray going -x) or (side=1 & ray going +y) -- verified numerically for all 4 facings */
-    if((r.side===0&&Math.cos(angle)<0)||(r.side===1&&Math.sin(angle)>0)) txCol=63-txCol;
-    txCol=Math.max(0,Math.min(63,txCol));
-    vtx.drawImage(tex,txCol,0,1,64, x,y0,step,lineH);
-    if(r.side===1){ vtx.fillStyle="rgba(0,0,20,.28)"; vtx.fillRect(x,y0,step,lineH); }
-    const shade=Math.min(0.75, corr/14); if(shade>0){ vtx.fillStyle="rgba(0,0,10,"+shade+")"; vtx.fillRect(x,y0,step,lineH); }
+    if((r.side===0&&Math.cos(angle)<0)||(r.side===1&&Math.sin(angle)>0)) txCol=127-txCol;
+    txCol=Math.max(0,Math.min(127,txCol));
+    vtx.drawImage(tex,txCol,0,1,128, x,y0,step,lineH);
+    if(r.side===1){ vtx.fillStyle="rgba(0,0,20,.18)"; vtx.fillRect(x,y0,step,lineH); }
+    const shade=Math.min(0.6, corr/22); if(shade>0){ vtx.fillStyle="rgba(0,0,10,"+shade+")"; vtx.fillRect(x,y0,step,lineH); }
   }
 }
+/* BFS distance from the player's cell to a door's front cell (cached per cell) */
+let navCache={cx:-999,cy:-999,dist:null};
+function doorDist(d){
+  const cx=Math.floor(player.x), cy=Math.floor(player.y);
+  if(navCache.cx!==cx||navCache.cy!==cy) navCache={cx,cy,dist:GL.bfsDistances(S.grid,cx,cy)};
+  const row=navCache.dist[d.fy]; const v=row?row[d.fx]:-1;
+  return (v===undefined||v<0)?999:v;
+}
+
 function drawMinimap(){
   const W=S.grid[0].length,H=S.grid.length, cw=mini.width/W, ch=mini.height/H;
   mtx.clearRect(0,0,mini.width,mini.height);
@@ -733,7 +839,7 @@ function drawMinimap(){
     mtx.fillRect(x*cw,y*ch,cw,ch);
   }
   for(const d of S.doors){
-    if(!S.explored.has(d.x+","+d.y)&&!S.explored.has(d.fx+","+d.fy)) continue;
+    if(!S.perks.sensor&&!S.explored.has(d.x+","+d.y)&&!S.explored.has(d.fx+","+d.fy)) continue;
     mtx.fillStyle = d.status==="broken" ? "#888" : !d.known ? "#ffd166" : d.status==="vacant" ? "#2bff88" : "#ff3355";
     mtx.fillRect(d.x*cw+1,d.y*ch+1,Math.max(3,cw-2),Math.max(3,ch-2));
     mtx.fillStyle="#000"; mtx.font="bold "+Math.max(7,cw-2)+"px sans-serif"; mtx.textAlign="center";
@@ -745,14 +851,21 @@ function drawMinimap(){
   const px=player.x*cw, py=player.y*ch;
   mtx.fillStyle="#00eaff"; mtx.beginPath(); mtx.arc(px,py,4,0,7); mtx.fill();
   mtx.strokeStyle="#00eaff"; mtx.beginPath(); mtx.moveTo(px,py); mtx.lineTo(px+Math.cos(player.dir)*11,py+Math.sin(player.dir)*11); mtx.stroke();
-  /* compass perk */
-  if(S.perks.sensor){
-    $("compass").style.display="block";
-    const un=S.doors.filter(d=>!d.known);
-    if(un.length){ const t=un[0]; const ang=Math.atan2(t.y+0.5-player.y,t.x+0.5-player.x)-player.dir;
-      const arrows=["→","↘","↓","↙","←","↖","↑","↗"];
-      $("compassArrow").textContent=arrows[Math.round(((ang+Math.PI*2)%(Math.PI*2))/(Math.PI/4))%8]; }
-  } else $("compass").style.display="none";
+  /* always-on indicator (left edge): nearest unchecked stall, else nearest known vacant */
+  const nav=$("navInd");
+  let target=null, targetVacant=false;
+  const unk=S.doors.filter(d=>!d.known);
+  if(unk.length){ target=unk[0]; for(const d of unk) if(doorDist(d)<doorDist(target)) target=d; }
+  else { const vac=S.doors.filter(d=>d.status==="vacant");
+    if(vac.length){ target=vac[0]; targetVacant=true; for(const d of vac) if(doorDist(d)<doorDist(target)) target=d; } }
+  if(target){
+    nav.style.display="block";
+    const rel=Math.atan2(target.y+0.5-player.y,target.x+0.5-player.x)-player.dir;
+    const arrow=$("navArrow");
+    arrow.style.transform="rotate("+(rel*180/Math.PI)+"deg)";
+    arrow.style.color=targetVacant?"#2bff88":"#ffd166";
+    $("navDist").textContent=(targetVacant?"空き ":"未確認 ")+doorDist(target)+"マス";
+  } else nav.style.display="none";
 }
 
 /* ---------- interaction ---------- */
@@ -914,7 +1027,7 @@ function gameOver(){
 }
 
 /* ---------- overlays ---------- */
-function showOverlay(id){ hideAllOverlays(); $("doorCard").classList.remove("show"); document.body.classList.remove("cardOn"); $(id).classList.add("show"); }
+function showOverlay(id){ hideAllOverlays(); $("doorCard").classList.remove("show"); document.body.classList.remove("cardOn"); $("squeezeFloat").classList.remove("show"); $(id).classList.add("show"); }
 function hideAllOverlays(){ document.querySelectorAll(".overlay").forEach(o=>o.classList.remove("show")); }
 function showPerks(){
   const pool=[...GL.PERKS].sort(()=>Math.random()-0.5).slice(0,3);
@@ -978,10 +1091,8 @@ addEventListener("keydown",e=>{
 addEventListener("keyup",e=>{ keys[e.key.toLowerCase()]=false; });
 $("doorEnterBtn").addEventListener("click",()=>{ if(S.mode==="playing"&&!S.paused&&cardDoor) doOpen(cardDoor); });
 $("doorKnockBtn").addEventListener("click",()=>{ if(S.mode==="playing"&&!S.paused&&cardDoor) doKnock(cardDoor); });
-$("peekBtn").addEventListener("click",()=>{ if(S.mode==="playing"&&!S.paused) doPeek(); });
-$("knockBtn").addEventListener("click",()=>{ if(S.mode==="playing"&&!S.paused) doKnock(); });
-$("openBtn").addEventListener("click",()=>{ if(S.mode==="playing"&&!S.paused) doOpen(); });
-$("squeezeBtn").addEventListener("click",()=>{ if(S.mode==="playing"&&!S.paused) doSqueeze(); });
+$("squeezeFloat").addEventListener("click",()=>{ if(S.mode==="playing"&&!S.paused) doSqueeze(); });
+$("doorCardCanvas").addEventListener("click",()=>{ if(S.mode==="playing"&&!S.paused&&cardDoor) doPeek(cardDoor); });
 /* ---------- touch input: virtual joystick (move) + drag look (view) ---------- */
 const stick={ f:0, s:0 };   /* f: forward -1..1 / s: strafe-right -1..1 */
 const stickEl=$("stick"), stickKnob=$("stickKnob");
@@ -1006,8 +1117,8 @@ stickEl.addEventListener("pointerup",stickReset);
 stickEl.addEventListener("pointercancel",stickReset);
 
 /* Drag look: dragging on the 3D view moves a look *target*; loop() eases the
-   actual angle/pitch toward it every frame, and leftover velocity (inertia)
-   keeps the view gliding briefly after the finger leaves the screen. */
+   actual angle/pitch toward it with a light smoothing (fast enough that the
+   lag is imperceptible). NO inertia: when the finger stops, the view stops. */
 let dragPtr=null, dragLX=0, dragLY=0, dragLT=0;
 const dragLook={ active:false, vx:0 };
 view.addEventListener("pointerdown",e=>{
@@ -1022,11 +1133,11 @@ view.addEventListener("pointermove",e=>{
   dragLX=e.clientX; dragLY=e.clientY; dragLT=now;
   if(player.tDir===undefined) player.tDir=player.dir;
   player.tDir+=dx*0.0042;
-  player.tPitch=Math.max(-0.22,Math.min(0.22,(player.tPitch||0)+dy*0.0016));
+  player.tPitch=Math.max(-0.22,Math.min(0.22,(player.tPitch||0)-dy*0.0016));   /* swipe up (dy<0) = look up */
   const inst=dx*0.0042/dtm;
   dragLook.vx=Math.max(-6,Math.min(6, dragLook.vx*0.55+inst*0.45));   /* clamp: a fast flick must not spin the view wildly */
 });
-function dragEnd(e){ if(e.pointerId===dragPtr){ dragPtr=null; dragLook.active=false; } }
+function dragEnd(e){ if(e.pointerId===dragPtr){ dragPtr=null; dragLook.active=false; dragLook.vx=0; } }
 view.addEventListener("pointerup",dragEnd);
 view.addEventListener("pointercancel",dragEnd);
 
@@ -1060,8 +1171,6 @@ function loop(ts){
   /* keyboard turning (kept working, undocumented): feeds the look target */
   const turnIn=(keys["arrowright"]?1:0)-(keys["arrowleft"]?1:0);
   if(turnIn) player.tDir+=turnIn*2.6*dt;
-  /* drag inertia: view keeps gliding a little after the finger lifts */
-  if(!dragLook.active&&Math.abs(dragLook.vx)>0.02){ player.tDir+=dragLook.vx*dt; dragLook.vx*=Math.exp(-3.0*dt); }
   /* --- desired velocity in world space --- */
   let dvx=0, dvy=0, iz=0, ix=0;
   if(keys["w"]||keys["arrowup"]) iz+=1;
@@ -1083,17 +1192,18 @@ function loop(ts){
     }
   }
   /* smooth acceleration / deceleration (no judder when starting or stopping) */
-  const kv=1-Math.exp(-7*dt);
+  const kv=1-Math.exp(-16*dt);
   player.vx+=(dvx-player.vx)*kv; player.vy+=(dvy-player.vy)*kv;
+  if(dvx===0&&dvy===0&&Math.hypot(player.vx,player.vy)<0.2){ player.vx=0; player.vy=0; }
   if(Math.abs(player.vx)>0.005||Math.abs(player.vy)>0.005)
     tryMove(player.x+player.vx*dt, player.y+player.vy*dt);
   /* subtle head bob while walking */
   const spdNow=Math.hypot(player.vx,player.vy);
   player.bob+=dt*spdNow*4.6;
-  player.bobY=Math.sin(player.bob)*2.6*Math.min(1,spdNow/moveSpd);
+  player.bobY=Math.sin(player.bob)*0.9*Math.min(1,spdNow/moveSpd);
   /* smooth look: ease the real angle / pitch toward their targets */
-  player.dir+=angDiff(player.tDir-player.dir)*(1-Math.exp(-11*dt));
-  player.pitch+=((player.tPitch||0)-player.pitch)*(1-Math.exp(-10*dt));
+  player.dir+=angDiff(player.tDir-player.dir)*(1-Math.exp(-24*dt));
+  player.pitch+=((player.tPitch||0)-player.pitch)*(1-Math.exp(-22*dt));
   render(); drawMinimap(); updatePrompt(); updateDoorCard();
 }
 S=newState();
