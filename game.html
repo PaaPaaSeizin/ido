@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#030611">
+<title>ANALIDO GAME // アナル移動ゲーム（3D）</title>
+<style>
+:root{--bg:#030611;--cyan:#00eaff;--blue:#176aff;--purple:#8b4dff;--pink:#f02bff;--white:#f0f8ff;--muted:#8493b1;--line:rgba(0,234,255,.25);--danger:#ff3355;--ok:#2bff88}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--white);font-family:'Noto Sans JP',system-ui,sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000}
+#vignette{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,0,40,.55));transition:opacity .3s;z-index:3}
+#hudTop{position:absolute;top:0;left:0;right:0;padding:10px 12px;display:flex;flex-direction:column;gap:6px;z-index:5;pointer-events:none}
+#objective{font-weight:900;font-size:clamp(14px,2.6vw,20px);letter-spacing:.05em;text-shadow:0 0 12px rgba(0,234,255,.8);background:rgba(3,6,17,.55);padding:6px 10px;border:1px solid var(--line);display:inline-block;align-self:flex-start}
+#floorLabel{font-size:11px;letter-spacing:3px;color:var(--cyan);font-family:Orbitron,monospace}
+#gaugeBox{position:absolute;left:12px;top:86px;z-index:5;display:flex;align-items:center;gap:10px;background:rgba(3,6,17,.6);border:1px solid var(--line);padding:8px 12px;min-width:min(430px,72vw)}
+#faceBox{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;overflow:hidden;border-radius:50%;border:2px solid var(--cyan);background:#0a1228;font-size:30px}
+#faceBox img{width:100%;height:100%;object-fit:cover}
+#gaugeMid{flex:1}
+#gaugeLabel{font-size:11px;letter-spacing:2px;color:var(--muted);display:flex;justify-content:space-between}
+#gaugeText{color:var(--white);font-weight:900}
+#gaugeBar{height:14px;background:#17233c;margin-top:4px;border:1px solid rgba(255,255,255,.15)}
+#gaugeFill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .15s}
+#warnText{font-size:12px;font-weight:700;color:#ffd166;min-height:16px;margin-top:3px}
+#guide{position:absolute;left:50%;transform:translateX(-50%);bottom:172px;z-index:6;max-width:min(680px,92vw);background:rgba(0,40,60,.88);border:1px solid var(--cyan);color:#dffaff;padding:10px 16px;font-size:clamp(13px,2.4vw,16px);font-weight:700;text-align:center;box-shadow:0 0 25px rgba(0,234,255,.35);display:none}
+#feedback{position:absolute;left:50%;transform:translateX(-50%);top:22%;z-index:6;max-width:min(640px,92vw);background:rgba(3,6,17,.88);border:1px solid var(--pink);padding:10px 18px;font-size:clamp(14px,2.6vw,18px);font-weight:900;text-align:center;display:none;box-shadow:0 0 25px rgba(240,43,255,.35)}
+#prompt{position:absolute;left:50%;transform:translateX(-50%);bottom:190px;z-index:6;background:rgba(3,6,17,.85);border:1px solid var(--cyan);padding:8px 14px;font-size:clamp(12px,2.2vw,15px);display:none;text-align:center;line-height:1.9}
+#prompt b{color:var(--cyan)}
+#minimap{position:absolute;right:12px;top:86px;z-index:5;border:1px solid var(--line);background:rgba(3,6,17,.75)}
+#compass{position:absolute;right:12px;top:248px;z-index:5;font-size:12px;color:var(--cyan);background:rgba(3,6,17,.6);border:1px solid var(--line);padding:4px 10px;display:none}
+#topBtns{position:absolute;right:12px;bottom:172px;z-index:7;display:flex;gap:8px}
+.sysbtn{pointer-events:auto;border:1px solid var(--cyan);background:rgba(0,80,180,.25);color:var(--cyan);font-size:12px;letter-spacing:1px;padding:9px 13px;cursor:pointer;font-weight:700}
+.sysbtn:hover{background:var(--cyan);color:#00101b}
+#controls{position:absolute;left:0;right:0;bottom:0;z-index:7;display:flex;justify-content:space-between;align-items:flex-end;padding:10px;pointer-events:none}
+.pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:6px;pointer-events:auto}
+.pad button,.actbtn{border:1px solid rgba(0,234,255,.55);background:rgba(7,13,32,.78);color:var(--cyan);font-size:19px;font-weight:900;cursor:pointer;border-radius:10px;touch-action:none}
+.pad button:active,.actbtn:active{background:var(--cyan);color:#00101b}
+.acts{display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.actbtn{font-size:14px;padding:13px 16px;letter-spacing:1px}
+.actbtn small{display:block;font-size:9px;color:var(--muted);font-weight:400}
+.overlay{position:absolute;inset:0;z-index:20;background:rgba(2,4,12,.92);display:none;overflow-y:auto;padding:22px 14px}
+.overlay.show{display:block}
+.panel{max-width:760px;margin:0 auto;background:linear-gradient(135deg,rgba(0,100,255,.12),transparent 55%),rgba(7,13,32,.97);border:1px solid var(--line);padding:24px 22px;box-shadow:0 0 40px rgba(0,100,255,.25)}
+.panel h1{font-size:clamp(24px,5vw,40px);margin:0 0 4px;letter-spacing:.06em;text-shadow:0 0 18px rgba(0,234,255,.7)}
+.panel h2{color:var(--cyan);font-size:15px;letter-spacing:2px;margin:20px 0 8px;border-left:4px solid var(--cyan);padding-left:8px}
+.panel p,.panel li{font-size:14px;line-height:1.95;color:#cfe2ff}
+.panel table{width:100%;border-collapse:collapse;font-size:13px}
+.panel td{border:1px solid rgba(255,255,255,.12);padding:6px 9px;line-height:1.6}
+.panel td:first-child{color:var(--cyan);white-space:nowrap;font-weight:700}
+.bigbtn{display:block;width:100%;margin-top:22px;padding:17px;border:1px solid var(--pink);background:linear-gradient(145deg,rgba(240,43,255,.3),rgba(139,77,255,.3));color:#fff;font-size:18px;font-weight:900;letter-spacing:3px;cursor:pointer;box-shadow:0 0 25px rgba(240,43,255,.35)}
+.bigbtn:hover{filter:brightness(1.3)}
+.demoRow{display:flex;gap:14px;flex-wrap:wrap}
+.demoBox{flex:1;min-width:230px;text-align:center}
+.demoBox canvas{width:100%;border:1px solid var(--line);background:#000}
+.demoBox .cap{font-weight:900;margin-top:6px;font-size:14px}
+.okTxt{color:var(--ok)}.badTxt{color:var(--danger)}
+#peekCanvas{width:100%;border:1px solid var(--line);background:#000;display:block}
+.perkBtn{display:block;width:100%;text-align:left;margin-top:10px;padding:14px 16px;border:1px solid var(--cyan);background:rgba(0,100,255,.12);color:var(--white);cursor:pointer;font-size:15px}
+.perkBtn b{color:var(--cyan);font-size:16px}
+.perkBtn:hover{background:rgba(0,234,255,.2)}
+#resultFace{width:130px;height:130px;object-fit:cover;border-radius:50%;border:3px solid var(--cyan);display:block;margin:8px auto;font-size:70px;text-align:center;line-height:130px;background:#0a1228}
+.center{text-align:center}
+.rankBig{font-size:56px;font-weight:900;color:#ffd166;text-shadow:0 0 25px rgba(255,209,102,.6)}
+.hidden{display:none !important}
+@media(max-width:700px){#minimap{width:104px;height:104px}#compass{top:198px}#gaugeBox{top:78px}#prompt{bottom:196px}#guide{bottom:250px}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="view"></canvas>
+  <div id="vignette"></div>
+
+  <div id="hudTop">
+    <div id="objective">目的：空きトイレを探せ</div>
+    <div id="floorLabel">ANALIDO GAME 3D</div>
+  </div>
+
+  <div id="gaugeBox">
+    <div id="faceBox"><img id="faceImg" src="big.png" alt=""><span id="faceFallback" class="hidden">😐</span></div>
+    <div id="gaugeMid">
+      <div id="gaugeLabel"><span>便意ゲージ（100%で漏れる）</span><span id="gaugeText">0%</span></div>
+      <div id="gaugeBar"><div id="gaugeFill"></div></div>
+      <div id="warnText"></div>
+    </div>
+  </div>
+
+  <canvas id="minimap" width="150" height="150"></canvas>
+  <div id="compass">最寄りの未確認ドア：<span id="compassArrow">↑</span></div>
+
+  <div id="guide"></div>
+  <div id="feedback"></div>
+  <div id="prompt"></div>
+
+  <div id="topBtns">
+    <button class="sysbtn" id="bgmBtn" type="button">BGM OFF</button>
+    <button class="sysbtn" id="helpBtn" type="button">？ 説明</button>
+    <button class="sysbtn" id="pauseBtn" type="button">⏸ ポーズ</button>
+  </div>
+
+  <div id="controls">
+    <div class="pad">
+      <span></span><button data-k="fwd" type="button">↑</button><span></span>
+      <button data-k="left" type="button">↺</button><button data-k="back" type="button">↓</button><button data-k="right" type="button">↻</button>
+      <button data-k="strafeL" type="button">←</button><span></span><button data-k="strafeR" type="button">→</button>
+    </div>
+    <div class="acts">
+      <button class="actbtn" id="peekBtn" type="button">のぞく<small>E：ドア下チェック</small></button>
+      <button class="actbtn" id="knockBtn" type="button">ノック<small>F：返事を聞く</small></button>
+      <button class="actbtn" id="openBtn" type="button">開ける<small>Space：勝負</small></button>
+      <button class="actbtn" id="squeezeBtn" type="button">締める<small>Q：堪える（1手）</small></button>
+    </div>
+  </div>
+
+  <!-- START / HELP -->
+  <div class="overlay show" id="startOverlay">
+    <div class="panel">
+      <h1>アナル移動ゲーム 3D</h1>
+      <p><b>目的は1つだけ：空きトイレを探して、漏れる前に入ること。</b><br>
+      建物の中を一人称で歩き回り、トイレのドアを1つずつ確かめます。最初のトイレ（最寄り）は必ず使用中。空きは必ずどこかに1つ以上あります。</p>
+
+      <h2>勝ち負け</h2>
+      <p>便意ゲージが <b>100% になったら漏れて失敗</b>（「ちょい移動で漏れとるよ」）。<br>
+      ゲージが100%になる前に <b>空きトイレのドアを開けたら成功</b>（「アナル移動成功！」）で、次のフロアへ進みます。フロアはエンドレスです。</p>
+
+      <h2>遊び方（この3つだけ覚えればOK）</h2>
+      <table>
+        <tr><td>歩く</td><td>W/S＝前・後ろ、A/D＝左右にステップ、←→＝向きを変える。スマホは画面下のボタンと、画面スワイプで旋回</td></tr>
+        <tr><td>のぞく（E）</td><td>ドアの前に立って正面を向くと操作が出ます。まず <b>Eでドア下をのぞく</b> のが基本（ゲージ +0.5）</td></tr>
+        <tr><td>開ける（Space）</td><td>空きだと判断したら開ける。使用中のドアを開けると大ショック（ゲージ大幅アップ）なので、のぞいてから開けるのが安全</td></tr>
+        <tr><td>ノック（F）</td><td>返事があれば使用中、無反応なら空きの可能性大。ただしゲージ +1、使用中だとショック +3</td></tr>
+        <tr><td>締める（Q）</td><td>その場で堪えて1手過ごす（ゲージ +0.3）。使用中のトイレは時間が経つと空くことがあります</td></tr>
+      </table>
+
+      <h2>ドア下の読み方（最重要）</h2>
+      <p>ドア下の隙間をのぞくと、<b>明かり</b>と<b>足（影）</b>が見えます。ルールは常にこれだけです。</p>
+      <div class="demoRow">
+        <div class="demoBox"><canvas id="demoOccupied" width="300" height="170"></canvas><div class="cap badTxt">使用中 ＝ 明かりON ＋ 足が見える</div></div>
+        <div class="demoBox"><canvas id="demoVacant" width="300" height="170"></canvas><div class="cap okTxt">空き ＝ 明かりOFF ＋ 足なし（真っ暗で静か）</div></div>
+      </div>
+      <p>※ ドア自体に「故障中」の札がかかっているトイレは使えません（のぞく必要なし）。<br>
+      ※ 1Fは練習フロアです。ゲージの上がり方が半分で、画面の案内が手順を教えてくれます。</p>
+
+      <h2>便意ゲージ</h2>
+      <p>歩く（1マス分）と上がります。階段マスは多め、長い廊下マスは少なめ。50%で「もう半分なんかやばい感じ」、75%で「変な汁が出てる場合」、90%で「はっあ〜」の警告が出ます。顔アイコンもゲージに合わせて限界になっていきます。</p>
+
+      <button class="bigbtn" id="startBtn" type="button">▶ ゲームスタート</button>
+      <p class="center" style="color:var(--muted);font-size:11px">非公式ファンゲーム ／ 素材：ANALIDO（big.png・ボイス）</p>
+    </div>
+  </div>
+
+  <!-- PEEK -->
+  <div class="overlay" id="peekOverlay">
+    <div class="panel">
+      <h1 style="font-size:24px">ドア下をのぞく…</h1>
+      <canvas id="peekCanvas" width="640" height="300"></canvas>
+      <p id="peekText"></p>
+      <p style="color:var(--muted);font-size:12px">判定ルール：使用中＝明かりON＋足あり ／ 空き＝明かりOFF＋足なし</p>
+      <button class="bigbtn" id="peekCloseBtn" type="button">戻る</button>
+    </div>
+  </div>
+
+  <!-- PERK -->
+  <div class="overlay" id="perkOverlay">
+    <div class="panel">
+      <h1 style="font-size:24px">フロアクリア！ 強化を1つ選べ</h1>
+      <p>アナル移動成功のごほうびです。効果はこの先ずっと続きます。</p>
+      <div id="perkList"></div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="overlay" id="resultOverlay">
+    <div class="panel center">
+      <img id="resultFace" src="big.png" alt="">
+      <h1 id="resultTitle">アナル移動成功！</h1>
+      <div class="rankBig" id="resultRank"></div>
+      <p id="resultText"></p>
+      <p id="recordText" style="color:var(--muted);font-size:12px"></p>
+      <button class="bigbtn" id="resultBtn" type="button">次へ</button>
+      <button class="bigbtn hidden" id="retryBtn" type="button" style="border-color:var(--cyan)">もう一度このフロア</button>
+    </div>
+  </div>
+
+  <!-- PAUSE -->
+  <div class="overlay" id="pauseOverlay">
+    <div class="panel center">
+      <h1 style="font-size:26px">ポーズ中</h1>
+      <p>ゲージは止まっています。安心してのぞき方を思い出してください：<br>使用中＝明かりON＋足あり ／ 空き＝明かりOFF＋足なし</p>
+      <button class="bigbtn" id="resumeBtn" type="button">再開する</button>
+    </div>
+  </div>
+</div>
+
+<div id="bgmHost" class="hidden"></div>
+
+<script id="logic">
+"use strict";
+/* =========================================================
+   ANALIDO GAME 3D - pure logic (no DOM). Used by the game
+   and by Node tests. window.GL / module.exports.
+   Grid: 1=wall, 0=floor. Doors are solid cells (value 2 in
+   a parallel door map), each door: {x,y,status,known,freeIn,age}
+   status: 'vacant' | 'occupied' | 'queue' | 'broken'
+   PEEK RULE (always): occupied/queue => light ON + feet.
+                       vacant/broken => light OFF + no feet.
+   ========================================================= */
+(function(root){
+function mulberry32(seed){ let a=seed>>>0; return function(){ a|=0; a=(a+0x6D2B79F5)|0; let t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
+
+const COST = { normal:2.0, stairs:3.5, corridor:1.6, wait:0.8, squeeze:0.3, peek:0.5, knock:1.0, knockShock:3.0, openShock:10.0 };
+const PERKS = [
+  {id:"muscle", name:"括約筋強化", desc:"すべてのゲージ上昇が15%減る（重ねがけ可）"},
+  {id:"sensor", name:"近場センサー", desc:"最寄りの未確認ドアの方角が常時表示される"},
+  {id:"squeeze", name:"締め上手", desc:"「締める」のゲージ上昇が0になる"},
+  {id:"pants", name:"替えパンツ", desc:"漏れそうになっても1回だけ助かる（重ねがけ可）"},
+  {id:"peekpro", name:"のぞき上手", desc:"「のぞく」のゲージ上昇が0になる"},
+  {id:"smallsteps", name:"小股歩き", desc:"歩くたびのゲージ上昇が0.4減る"},
+  {id:"ear", name:"音に敏感", desc:"ドアのヒント（流水音・気配）を遠くから感じ取れる"}
+];
+
+function floorConfig(f){
+  if(f===1) return { size:0, doors:3, rate:0.5, tutorial:true };
+  const size=Math.min(15, 9+Math.floor((f-1)/1));
+  return { size:(size%2===0?size+1:size), doors:Math.min(7, 3+Math.floor(f/2)), rate:1+0.07*(f-1), tutorial:false };
+}
+
+/* --- maze carve (recursive backtracker on odd grid) --- */
+function carveMaze(w,h,rand){
+  const g=[]; for(let y=0;y<h;y++){ g.push(new Array(w).fill(1)); }
+  const stack=[[1,1]]; g[1][1]=0;
+  const dirs=[[2,0],[-2,0],[0,2],[0,-2]];
+  while(stack.length){
+    const [cx,cy]=stack[stack.length-1];
+    const opts=dirs.filter(([dx,dy])=>{ const nx=cx+dx,ny=cy+dy; return nx>0&&ny>0&&nx<w-1&&ny<h-1&&g[ny][nx]===1; });
+    if(!opts.length){ stack.pop(); continue; }
+    const [dx,dy]=opts[Math.floor(rand()*opts.length)];
+    g[cy+dy/2][cx+dx/2]=0; g[cy+dy][cx+dx]=0; stack.push([cx+dx,cy+dy]);
+  }
+  /* knock out a few extra walls to make loops / wider areas */
+  let extra=Math.floor(w*h*0.06);
+  while(extra-->0){ const x=1+Math.floor(rand()*(w-2)), y=1+Math.floor(rand()*(h-2));
+    if(g[y][x]===1 && ((g[y][x-1]===0&&g[y][x+1]===0)||(g[y-1][x]===0&&g[y+1][x]===0))) g[y][x]=0; }
+  return g;
+}
+
+function bfsDistances(g,sx,sy){
+  const h=g.length,w=g[0].length,dist=[]; for(let y=0;y<h;y++) dist.push(new Array(w).fill(-1));
+  const q=[[sx,sy]]; dist[sy][sx]=0;
+  while(q.length){ const [x,y]=q.shift();
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+dx,ny=y+dy;
+      if(nx>=0&&ny>=0&&nx<w&&ny<h&&g[ny][nx]===0&&dist[ny][nx]<0){ dist[ny][nx]=dist[y][x]+1; q.push([nx,ny]); } } }
+  return dist;
+}
+function bfsPath(g,sx,sy,tx,ty){
+  const h=g.length,w=g[0].length,prev=new Map(),q=[[sx,sy]],key=(x,y)=>x+","+y;
+  prev.set(key(sx,sy),null);
+  while(q.length){ const [x,y]=q.shift(); if(x===tx&&y===ty) break;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+dx,ny=y+dy;
+      if(nx>=0&&ny>=0&&nx<w&&ny<h&&g[ny][nx]===0&&!prev.has(key(nx,ny))){ prev.set(key(nx,ny),[x,y]); q.push([nx,ny]); } } }
+  if(!prev.has(key(tx,ty))) return null;
+  const path=[]; let cur=[tx,ty]; while(cur){ path.unshift(cur); cur=prev.get(key(cur[0],cur[1])); }
+  return path;
+}
+
+/* terrain per floor tile: long straight runs = corridor, a few random = stairs */
+function buildTerrain(g,rand){
+  const h=g.length,w=g[0].length,t=[];
+  for(let y=0;y<h;y++){ t.push(new Array(w).fill("normal")); }
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){ if(g[y][x]!==0) continue;
+    let runX=1; for(let i=x-1;i>=0&&g[y][i]===0;i--) runX++; for(let i=x+1;i<w&&g[y][i]===0;i++) runX++;
+    let runY=1; for(let j=y-1;j>=0&&g[j][x]===0;j--) runY++; for(let j=y+1;j<h&&g[j][x]===0;j++) runY++;
+    if(runX>=5||runY>=5) t[y][x]="corridor"; }
+  let stairs=Math.floor(w*h*0.03);
+  while(stairs-->0){ const x=Math.floor(rand()*w),y=Math.floor(rand()*h); if(g[y][x]===0&&t[y][x]==="normal") t[y][x]="stairs"; }
+  return t;
+}
+
+/* --- floor generation with guarantees --- */
+function generateFloor(f,seed){
+  const cfg=floorConfig(f), rand=mulberry32(seed>>>0||1);
+  if(cfg.tutorial) return tutorialFloor();
+  const w=cfg.size,h=cfg.size;
+  for(let attempt=0;attempt<60;attempt++){
+    const g=carveMaze(w,h,rand);
+    const spawn=[1,1];
+    const dist=bfsDistances(g,spawn[0],spawn[1]);
+    /* door candidates: wall cell with a floor neighbour, wall behind it */
+    const cand=[];
+    for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++){ if(g[y][x]!==1) continue;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const fx=x+dx,fy=y+dy,bx=x-dx,by=y-dy;
+        if(g[fy]&&g[fy][fx]===0&&g[by]&&g[by][bx]===1&&dist[fy][fx]>=0){ cand.push({x,y,fx,fy,d:dist[fy][fx]}); break; } } }
+    /* space doors out */
+    cand.sort(()=>rand()-0.5);
+    const chosen=[];
+    for(const c of cand){ if(chosen.length>=cfg.doors) break;
+      if(chosen.every(o=>Math.abs(o.x-c.x)+Math.abs(o.y-c.y)>=3)) chosen.push(c); }
+    if(chosen.length<cfg.doors) continue;
+    /* every door's front cell must be reachable (it is, by dist>=0) */
+    const doors=assignStatuses(chosen,rand,f);
+    for(const d of doors) g[d.y][d.x]=2; /* mark door cells in the grid (solid, raycast type 2) */
+    const terrain=buildTerrain(g,rand);
+    const rival=makeRival(g,doors,spawn,f,rand);
+    return { grid:g, terrain, doors, spawn:{x:spawn[0]+0.5,y:spawn[1]+0.5}, cfg, rival };
+  }
+  /* fallback: should not happen, but never return an unwinnable floor */
+  return generateFloor(f,(seed^0x9e3779b9)>>>0);
+}
+
+function assignStatuses(chosen,rand,f){
+  const doors=chosen.map(c=>({x:c.x,y:c.y,fx:c.fx,fy:c.fy,d:c.d,status:"vacant",known:false,freeIn:0,age:0,queue:false}));
+  doors.sort((a,b)=>a.d-b.d);
+  /* nearest door is ALWAYS occupied */
+  doors[0].status="occupied"; doors[0].freeIn=15+Math.floor(rand()*26);
+  /* one guaranteed vacant (not the nearest) */
+  const gi=1+Math.floor(rand()*(doors.length-1));
+  doors[gi].status="vacant";
+  let brokenUsed=false;
+  for(let i=1;i<doors.length;i++){ if(i===gi) continue; const r=rand();
+    if(r<0.12&&!brokenUsed){ doors[i].status="broken"; brokenUsed=true; }
+    else if(r<0.30){ doors[i].status="queue"; doors[i].freeIn=8+Math.floor(rand()*5); }
+    else if(r<0.75){ doors[i].status="occupied"; doors[i].freeIn=15+Math.floor(rand()*26); }
+    else doors[i].status="vacant"; }
+  return doors;
+}
+
+function makeRival(g,doors,spawn,f,rand){
+  if(f<3||rand()>=0.4) return null;
+  const vacants=doors.filter(d=>d.status==="vacant"); if(!vacants.length) return null;
+  const dist=bfsDistances(g,spawn[0],spawn[1]);
+  let far=null,fd=-1;
+  for(let y=0;y<g.length;y++) for(let x=0;x<g[0].length;x++){ if(g[y][x]===0&&dist[y][x]>fd){ fd=dist[y][x]; far=[x,y]; } }
+  if(!far) return null;
+  return { x:far[0], y:far[1], active:true, moveEvery:2, counter:0 };
+}
+
+/* --- tutorial floor (fixed) --- */
+function tutorialFloor(){
+  const rows=[
+    "###############",
+    "#.............#",
+    "#.............#",
+    "##D####.###D###",
+    "#.............#",
+    "#.............#",
+    "#####D####.####",
+    "#.............#",
+    "#.............#",
+    "#.............#",
+    "###############"
+  ];
+  const g=[],doors=[]; let di=0;
+  const statuses=["occupied","occupied","vacant"];
+  for(let y=0;y<rows.length;y++){ const row=[];
+    for(let x=0;x<rows[y].length;x++){ const ch=rows[y][x];
+      if(ch==="D"){ row.push(2); doors.push({x,y,fx:x,fy:y-1,d:0,status:statuses[di],known:false,freeIn:(statuses[di]==="occupied"?25:0),age:0,queue:false}); di++; }
+      else row.push(ch==="#"?1:0); }
+    g.push(row); }
+  /* door front cells: D1,D2 approached from above (fy=y-1); D3 from above too */
+  doors.forEach(d=>{ d.fx=d.x; d.fy=d.y-1; });
+  const dist=bfsDistances(g,1,1);
+  doors.forEach(d=>{ d.d=dist[d.fy][d.fx]; });
+  const terrain=[]; for(let y=0;y<g.length;y++){ terrain.push(new Array(g[0].length).fill("normal")); }
+  return { grid:g, terrain, doors, spawn:{x:1.5,y:1.5}, cfg:floorConfig(1), rival:null };
+}
+
+/* --- peek: THE rule --- */
+function peekData(door){
+  const inside=(door.status==="occupied"||door.status==="queue");
+  return {
+    light: inside, feet: inside,
+    sound: door.status==="occupied" ? "ザー…（流水音）。中で誰かが使っている気配"
+         : door.status==="queue" ? "足音と気配。もうすぐ空きそうな雰囲気"
+         : door.status==="broken" ? "真っ暗で静か。…故障中の札はこのドアだった"
+         : "真っ暗で静か。何の音もしない",
+    verdict: inside ? "使用中" : (door.status==="broken" ? "故障中" : "空きの可能性が高い")
+  };
+}
+function knockResult(door){
+  if(door.status==="occupied") return { reply:true, text:"「今使ってるって！」と返事があった" };
+  if(door.status==="queue") return { reply:true, text:"「もうちょっと！」と返事があった" };
+  if(door.status==="broken") return { reply:false, text:"コンコン…と乾いた音だけ。返事はない" };
+  return { reply:false, text:"……返事なし。静かだ" };
+}
+function openResult(door){
+  if(door.status==="vacant") return "success";
+  if(door.status==="broken") return "broken";
+  return "shock";
+}
+
+/* --- time passing: occupied frees up, vacant can be taken (never the last vacant) --- */
+function tickDoors(doors,rand){
+  const events=[];
+  for(const d of doors){
+    d.age++;
+    if((d.status==="occupied"||d.status==="queue")&&d.freeIn>0){
+      d.freeIn--;
+      if(d.freeIn<=0){ d.status="vacant"; d.age=0; d.known=d.known; events.push({type:"freed",door:d}); }
+    } else if(d.status==="vacant"&&d.age>30){
+      const vacants=doors.filter(o=>o.status==="vacant").length;
+      if(vacants>1&&rand()<0.02){ d.status="occupied"; d.freeIn=15+Math.floor(rand()*26); d.age=0; d.known=false; events.push({type:"taken",door:d}); }
+    }
+  }
+  return events;
+}
+
+/* rival step: move 1 tile toward nearest vacant door's front cell; steal it unless it is the last vacant */
+function rivalStep(grid,rival,doors){
+  if(!rival||!rival.active) return null;
+  rival.counter++;
+  if(rival.counter<rival.moveEvery) return null;
+  rival.counter=0;
+  const vacants=doors.filter(d=>d.status==="vacant");
+  if(!vacants.length){ rival.active=false; return {type:"rivalGone"}; }
+  let target=null,best=null;
+  for(const d of vacants){ const p=bfsPath(grid,rival.x,rival.y,d.fx,d.fy); if(p&&(!best||p.length<best.length)){ best=p; target=d; } }
+  if(!best){ rival.active=false; return {type:"rivalGone"}; }
+  if(best.length<=1){
+    if(vacants.length>1){ target.status="occupied"; target.freeIn=20+Math.floor(Math.random()*16); target.age=0; target.known=false; rival.active=false; return {type:"stolen",door:target}; }
+    rival.active=false; return {type:"rivalGaveUp",door:target};
+  }
+  const next=best[1]; rival.x=next[0]; rival.y=next[1];
+  return {type:"moved",x:rival.x,y:rival.y};
+}
+
+/* --- gauge / rank / tutorial guide --- */
+function applyGauge(state,amount){
+  state.gauge+=amount;
+  if(state.gauge>=75) state.juice=true;
+  if(state.gauge>=100){
+    if(state.pants>0){ state.pants--; state.gauge=70; return "saved"; }
+    state.gauge=100; return "leaked";
+  }
+  return "ok";
+}
+function rankFor(gauge,juice){
+  const rest=100-gauge;
+  let r= rest>=50?"S":rest>=30?"A":rest>=10?"B":"C";
+  if(juice&&(r==="S")) r="A";
+  return r;
+}
+/* guide steps: 0 go to a door / 1 peek it / 2 find another / 3 open the vacant / 4 done */
+function guideNext(step,event){
+  switch(event){
+    case "nearDoor": return step===0?1:step;
+    case "peekOccupied": return (step===1||step===3)?2:step;
+    case "peekVacant": return (step===1||step===2)?3:step;
+    case "knockVacant": return step===2?3:step;
+    case "openSuccess": return 4;
+    default: return step;
+  }
+}
+const GUIDE_TEXT=[
+  "案内：まず一番近くのトイレのドアへ近づこう（ミニマップの「？」がドア）",
+  "案内：ドアの正面に立ったら「のぞく（E）」でドア下をチェック！",
+  "案内：足が見えた＝使用中だった。別のドアを探そう",
+  "案内：明かりOFF＋足なし＝空きの可能性が高い。「開ける（Space）」で勝負！",
+  ""
+];
+
+const api={ mulberry32, COST, PERKS, floorConfig, carveMaze, bfsDistances, bfsPath, buildTerrain, generateFloor, tutorialFloor, assignStatuses, peekData, knockResult, openResult, tickDoors, rivalStep, applyGauge, rankFor, guideNext, GUIDE_TEXT };
+root.GL=api;
+if(typeof module!=="undefined"&&module.exports) module.exports=api;
+})(typeof window!=="undefined"?window:globalThis);
+</script>
+
+<script id="main">
+"use strict";
+const GL=window.GL, $=id=>document.getElementById(id);
+const view=$("view"), vtx=view.getContext("2d");
+const mini=$("minimap"), mtx=mini.getContext("2d");
+let VW=0,VH=0;
+function resize(){ const dpr=Math.min(devicePixelRatio||1,1.5); VW=Math.floor(innerWidth/2); VH=Math.floor(innerHeight/2); view.width=VW; view.height=VH; view.style.width=innerWidth+"px"; view.style.height=innerHeight+"px"; }
+addEventListener("resize",resize); resize();
+
+/* ---------- procedural textures (64x64) ---------- */
+function makeTex(fn){ const c=document.createElement("canvas"); c.width=64; c.height=64; fn(c.getContext("2d")); return c; }
+const TEX={
+  wall: makeTex(x=>{ x.fillStyle="#16294d"; x.fillRect(0,0,64,64); x.fillStyle="#101d38"; x.fillRect(0,32,64,2); x.fillRect(32,0,2,32); x.fillRect(0,32,2,32); x.fillRect(48,32,2,32);
+    x.fillStyle="rgba(0,234,255,.5)"; x.fillRect(0,0,64,2); x.fillStyle="rgba(0,234,255,.16)"; x.fillRect(0,62,64,2); }),
+  door: makeTex(x=>{ x.fillStyle="#3d2b18"; x.fillRect(0,0,64,64); x.fillStyle="#54391e"; x.fillRect(6,6,52,52); x.strokeStyle="#221605"; x.lineWidth=3; x.strokeRect(6,6,52,52);
+    x.fillStyle="#e8f6ff"; x.fillRect(20,10,24,12); x.fillStyle="#0a3d55"; x.font="bold 10px sans-serif"; x.textAlign="center"; x.fillText("WC",32,19);
+    x.fillStyle="#ffd166"; x.beginPath(); x.arc(52,34,3,0,7); x.fill(); }),
+  doorVacant: null, doorOccupied: null, doorBroken: null
+};
+TEX.doorVacant=makeTex(x=>{ x.drawImage(TEX.door,0,0); x.fillStyle="#2bff88"; x.beginPath(); x.arc(32,4,3,0,7); x.fill(); x.fillStyle="rgba(43,255,136,.25)"; x.fillRect(0,0,64,3); });
+TEX.doorOccupied=makeTex(x=>{ x.drawImage(TEX.door,0,0); x.fillStyle="#ff3355"; x.beginPath(); x.arc(32,4,3,0,7); x.fill(); x.fillStyle="rgba(255,51,85,.3)"; x.fillRect(0,0,64,3); });
+TEX.doorBroken=makeTex(x=>{ x.drawImage(TEX.door,0,0); x.save(); x.translate(32,42); x.rotate(-0.35); x.fillStyle="#ff3355"; x.fillRect(-22,-8,44,16); x.fillStyle="#fff"; x.font="bold 10px sans-serif"; x.textAlign="center"; x.fillText("故障中",0,3); x.restore(); });
+function doorTex(d){ if(d.status==="broken") return TEX.doorBroken; if(!d.known) return TEX.door; return d.status==="vacant"?TEX.doorVacant:TEX.doorOccupied; }
+
+/* ---------- door-gap drawing (peek + start screen demos share this) ---------- */
+function drawGap(cv,data){
+  const x=cv.getContext("2d"), W=cv.width, H=cv.height;
+  x.fillStyle="#05070d"; x.fillRect(0,0,W,H);
+  /* the door itself (upper part) */
+  x.fillStyle="#2a1c0e"; x.fillRect(0,0,W,H*0.62);
+  x.fillStyle="#3d2b18"; x.fillRect(0,H*0.58,W,H*0.05);
+  x.fillStyle="rgba(0,0,0,.45)"; for(let i=0;i<5;i++) x.fillRect(0,H*0.1+i*H*0.1,W,2);
+  /* the gap */
+  const gy=H*0.63, gh=H*0.37;
+  if(data.light){
+    const grd=x.createLinearGradient(0,gy,0,H); grd.addColorStop(0,"#ffdf9e"); grd.addColorStop(1,"#8a6a2f");
+    x.fillStyle=grd; x.fillRect(0,gy,W,gh);
+    x.fillStyle="rgba(255,240,200,.55)"; x.beginPath(); x.moveTo(W*0.2,gy); x.lineTo(W*0.8,gy); x.lineTo(W*0.95,H); x.lineTo(W*0.05,H); x.closePath(); x.fill();
+    x.fillStyle="rgba(120,90,40,.5)"; for(let i=0;i<4;i++) x.fillRect(0,gy+gh*(0.3+i*0.18),W,2);
+  } else {
+    x.fillStyle="#070a12"; x.fillRect(0,gy,W,gh);
+    x.fillStyle="rgba(90,120,180,.12)"; x.fillRect(0,gy,W,3);
+  }
+  if(data.feet){
+    x.fillStyle="rgba(10,8,6,.92)";
+    for(const fx of [0.40,0.56]){
+      x.fillRect(W*fx,H*0.63,W*0.035,H*0.2); /* leg */
+      x.beginPath(); x.ellipse(W*(fx+0.045),H*0.9,W*0.075,H*0.05,0,0,7); x.fill(); /* shoe */
+    }
+  }
+  x.fillStyle="rgba(255,255,255,.75)"; x.font="bold "+Math.round(H*0.075)+"px sans-serif"; x.textAlign="left";
+  x.fillText(data.light?"明かり：ON":"明かり：OFF",10,H*0.14);
+  x.fillText(data.feet?"足：見える":"足：見えない",10,H*0.24);
+}
+drawGap($("demoOccupied"),{light:true,feet:true});
+drawGap($("demoVacant"),{light:false,feet:false});
+
+/* ---------- voices / face ---------- */
+function playVoice(f){ try{ const a=new Audio(f); a.play().catch(()=>{}); }catch(e){} }
+const faceImg=$("faceImg"), faceFallback=$("faceFallback");
+faceImg.addEventListener("error",()=>{ faceImg.classList.add("hidden"); faceFallback.classList.remove("hidden"); });
+const resultFace=$("resultFace");
+resultFace.addEventListener("error",()=>{ resultFace.style.display="none"; });
+
+/* ---------- game state ---------- */
+let S=null;
+function newState(){
+  return { mode:"title", floor:0, gauge:0, juice:false, pants:0, steps:0, turnCount:0,
+    perks:{}, perkList:[], guideStep:0, guideDone:false, explored:new Set(),
+    facingDoor:null, paused:false, started:false, bestFloor:+(localStorage.getItem("analido3d_best")||0), ranks:[] };
+}
+function costMul(){ let m=S.floorData.cfg.rate*(S.perks.muscle?Math.pow(0.85,S.perks.muscle):1); return m; }
+function moveCost(terrain){ let base=GL.COST[terrain]||GL.COST.normal; if(S.perks.smallsteps) base=Math.max(0.8,base-0.4); return base*costMul(); }
+function addGauge(amount){
+  const st={gauge:S.gauge,juice:S.juice,pants:S.pants};
+  const r=GL.applyGauge(st,amount);
+  S.gauge=st.gauge; S.juice=st.juice; S.pants=st.pants;
+  if(r==="saved"){ showFeedback("💩 漏れる…！ 替えパンツで助かった！（ゲージ70%に）",2600); }
+  if(r==="leaked"){ gameOver(); }
+  updateGaugeUI();
+  return r;
+}
+function updateGaugeUI(){
+  const g=Math.round(S.gauge);
+  $("gaugeFill").style.width=g+"%";
+  $("gaugeFill").style.background = g>=90?"#ff3355":g>=75?"linear-gradient(90deg,#ff9f1c,#ff3355)":g>=50?"linear-gradient(90deg,#ffd166,#ff9f1c)":"linear-gradient(90deg,#176aff,#00eaff)";
+  $("gaugeText").textContent=g+"%";
+  $("warnText").textContent = g>=90?"はっあ〜！！":g>=75?"なんか変な汁が出てる場合！":g>=50?"もう半分なんかやばい感じ…":"";
+  $("vignette").style.opacity = g>=90?0.85:g>=75?0.4:0;
+  const scale=1+g/220, red=g*0.9;
+  faceImg.style.transform="scale("+scale+")"; faceImg.style.filter="saturate("+(1+g/100)+") hue-rotate(-"+red+"deg)";
+  faceFallback.textContent = g>=90?"🥵":g>=75?"😖":g>=50?"😟":"😐";
+  faceFallback.style.transform="scale("+scale+")";
+  document.body.style.transform = g>=90 && S.mode==="playing" ? "translate("+(Math.random()*3-1.5)+"px,"+(Math.random()*3-1.5)+"px)" : "";
+}
+
+/* ---------- floor setup ---------- */
+let player=null;
+function startFloor(f){
+  S.floor=f;
+  const seed=(Date.now()^(f*7919))>>>0;
+  S.floorData = f===1 ? GL.tutorialFloor() : GL.generateFloor(f,seed);
+  S.grid=S.floorData.grid; S.doors=S.floorData.doors; S.terrain=S.floorData.terrain; S.rival=S.floorData.rival;
+  S.gauge=0; S.juice=false; S.steps=0; S.turnCount=0; S.explored=new Set();
+  S.guideStep=0; S.guideDone = f!==1;
+  player={ x:S.floorData.spawn.x, y:S.floorData.spawn.y, dir:(f===1?Math.PI/2:0), distAcc:0 };
+  S.mode="playing"; S.paused=false;
+  hideAllOverlays();
+  $("floorLabel").textContent="FLOOR "+f+(f===1?"（練習）":"")+" // ANALIDO GAME 3D";
+  if(S.rival) showFeedback("誰かもアナル移動している気配がする…（ライバル出現）",2400);
+  playVoice("voice_newsong.mp3");
+  updateObjective(); updateGaugeUI(); updateGuide();
+}
+function updateObjective(){
+  const left=S.doors.filter(d=>!d.known).length;
+  $("objective").textContent="目的：空きトイレを探せ（未確認のドア あと "+left+" 個）";
+}
+function updateGuide(){
+  const el=$("guide");
+  if(S.floor===1&&!S.guideDone&&S.guideStep<4){ el.style.display="block"; el.textContent=GL.GUIDE_TEXT[S.guideStep]; }
+  else el.style.display="none";
+}
+function guideEvent(ev){
+  if(S.floor!==1||S.guideDone) return;
+  const ns=GL.guideNext(S.guideStep,ev);
+  if(ns!==S.guideStep){ S.guideStep=ns; if(ns>=4) S.guideDone=true; updateGuide(); }
+}
+
+/* ---------- feedback ---------- */
+let fbTimer=null;
+function showFeedback(text,ms){
+  const el=$("feedback"); el.textContent=text; el.style.display="block";
+  clearTimeout(fbTimer); fbTimer=setTimeout(()=>{ el.style.display="none"; },ms||2200);
+}
+
+/* ---------- turns / timers ---------- */
+function advanceTurns(n){
+  for(let i=0;i<n;i++){
+    S.turnCount++;
+    if(S.turnCount%10===0){ if(addGauge(1*costMul())==="leaked") return; }
+    const evs=GL.tickDoors(S.doors,Math.random);
+    for(const ev of evs){
+      if(ev.type==="freed"&&ev.door.known) showFeedback("さっきの使用中トイレ、空いたみたいだ",2000);
+      if(ev.type==="taken"&&ev.door.known){ ev.door.known=false; showFeedback("空いていたトイレが誰かに使われ始めた…",2000); updateObjective(); }
+    }
+    if(S.rival){ const r=GL.rivalStep(S.grid,S.rival,S.doors);
+      if(r&&r.type==="stolen"){ r.door.known=false; showFeedback("ライバルに空きトイレを先に取られた！",2600); playVoice("voice_hanatenai.mp3"); updateObjective(); }
+      if(r&&r.type==="rivalGaveUp") showFeedback("ライバルは最後の空きを前に諦めたようだ",2000);
+    }
+  }
+}
+function onTileStep(destTile){
+  S.steps++;
+  const t=S.terrain[destTile[1]]&&S.terrain[destTile[1]][destTile[0]]||"normal";
+  if(t==="stairs") showFeedback("階段マス：ゲージ多めに上昇！",900);
+  addGauge(moveCost(t));
+  advanceTurns(1);
+  revealAround();
+}
+function revealAround(){
+  const px=Math.floor(player.x), py=Math.floor(player.y);
+  for(let y=py-3;y<=py+3;y++) for(let x=px-3;x<=px+3;x++){
+    if(y>=0&&x>=0&&y<S.grid.length&&x<S.grid[0].length&&(x-px)*(x-px)+(y-py)*(y-py)<=10) S.explored.add(x+","+y);
+  }
+  /* broken sign is visible from nearby: auto-known */
+  for(const d of S.doors){ if(d.status==="broken"&&!d.known){ const dx=d.fx-player.x,dy=d.fy-player.y; if(dx*dx+dy*dy<7){ d.known=true; showFeedback("故障中の札がかかったトイレがある（使えない）",2000); updateObjective(); } } }
+}
+</script>
+
+<script id="main2">
+"use strict";
+/* ---------- raycasting ---------- */
+function cellSolid(x,y){
+  if(y<0||x<0||y>=S.grid.length||x>=S.grid[0].length) return 1;
+  const v=S.grid[y][x]; return v===0?0:v;
+}
+function doorAt(x,y){ return S.doors.find(d=>d.x===x&&d.y===y)||null; }
+function castRay(angle){
+  const dx=Math.cos(angle), dy=Math.sin(angle);
+  let mapX=Math.floor(player.x), mapY=Math.floor(player.y);
+  const dDX=Math.abs(1/(dx||1e-9)), dDY=Math.abs(1/(dy||1e-9));
+  let stepX,stepY,sX,sY;
+  if(dx<0){ stepX=-1; sX=(player.x-mapX)*dDX; } else { stepX=1; sX=(mapX+1-player.x)*dDX; }
+  if(dy<0){ stepY=-1; sY=(player.y-mapY)*dDY; } else { stepY=1; sY=(mapY+1-player.y)*dDY; }
+  let side=0,hit=0,guard=0;
+  while(!hit&&guard++<64){
+    if(sX<sY){ sX+=dDX; mapX+=stepX; side=0; } else { sY+=dDY; mapY+=stepY; side=1; }
+    hit=cellSolid(mapX,mapY);
+  }
+  const dist = side===0 ? (sX-dDX) : (sY-dDY);
+  let wallX = side===0 ? player.y+dist*dy : player.x+dist*dx;
+  wallX-=Math.floor(wallX);
+  return { dist:Math.max(dist,0.0001), side, wallX, cellX:mapX, cellY:mapY, type:hit };
+}
+function render(){
+  /* ceiling & floor */
+  const grd=vtx.createLinearGradient(0,0,0,VH);
+  grd.addColorStop(0,"#060b1d"); grd.addColorStop(0.5,"#0a1430"); grd.addColorStop(0.52,"#131022"); grd.addColorStop(1,"#05070f");
+  vtx.fillStyle=grd; vtx.fillRect(0,0,VW,VH);
+  const fov=Math.PI/3, step=2;
+  for(let x=0;x<VW;x+=step){
+    const camX=2*x/VW-1, angle=player.dir+Math.atan(camX*Math.tan(fov/2));
+    const r=castRay(angle);
+    const corr=r.dist*Math.cos(angle-player.dir);
+    const lineH=Math.min(VH*3, VH/Math.max(corr,0.05));
+    const y0=(VH-lineH)/2;
+    const tex = r.type===2 ? doorTex(doorAt(r.cellX,r.cellY)||{status:"vacant",known:false}) : TEX.wall;
+    const txCol=Math.min(63,Math.floor(r.wallX*64));
+    vtx.drawImage(tex,txCol,0,1,64, x,y0,step,lineH);
+    if(r.side===1){ vtx.fillStyle="rgba(0,0,20,.28)"; vtx.fillRect(x,y0,step,lineH); }
+    const shade=Math.min(0.75, corr/14); if(shade>0){ vtx.fillStyle="rgba(0,0,10,"+shade+")"; vtx.fillRect(x,y0,step,lineH); }
+  }
+}
+function drawMinimap(){
+  const W=S.grid[0].length,H=S.grid.length, cw=mini.width/W, ch=mini.height/H;
+  mtx.clearRect(0,0,mini.width,mini.height);
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    if(!S.explored.has(x+","+y)) continue;
+    const v=S.grid[y][x];
+    mtx.fillStyle = v===1?"#26355c":v===2?"#54391e":(S.terrain[y][x]==="stairs"?"#3a2a55":S.terrain[y][x]==="corridor"?"#0d2f45":"#123a5c");
+    mtx.fillRect(x*cw,y*ch,cw,ch);
+  }
+  for(const d of S.doors){
+    if(!S.explored.has(d.x+","+d.y)&&!S.explored.has(d.fx+","+d.fy)) continue;
+    mtx.fillStyle = d.status==="broken" ? "#888" : !d.known ? "#ffd166" : d.status==="vacant" ? "#2bff88" : "#ff3355";
+    mtx.fillRect(d.x*cw+1,d.y*ch+1,Math.max(3,cw-2),Math.max(3,ch-2));
+    mtx.fillStyle="#000"; mtx.font="bold "+Math.max(7,cw-2)+"px sans-serif"; mtx.textAlign="center";
+    if(!d.known&&d.status!=="broken") mtx.fillText("?",d.x*cw+cw/2,d.y*ch+ch-2);
+  }
+  if(S.rival&&S.rival.active&&S.explored.has(S.rival.x+","+S.rival.y)){
+    mtx.fillStyle="#ff9f1c"; mtx.beginPath(); mtx.arc(S.rival.x*cw+cw/2,S.rival.y*ch+ch/2,Math.max(3,cw/3),0,7); mtx.fill();
+  }
+  const px=player.x*cw, py=player.y*ch;
+  mtx.fillStyle="#00eaff"; mtx.beginPath(); mtx.arc(px,py,4,0,7); mtx.fill();
+  mtx.strokeStyle="#00eaff"; mtx.beginPath(); mtx.moveTo(px,py); mtx.lineTo(px+Math.cos(player.dir)*11,py+Math.sin(player.dir)*11); mtx.stroke();
+  /* compass perk */
+  if(S.perks.sensor){
+    $("compass").style.display="block";
+    const un=S.doors.filter(d=>!d.known);
+    if(un.length){ const t=un[0]; const ang=Math.atan2(t.y+0.5-player.y,t.x+0.5-player.x)-player.dir;
+      const arrows=["→","↘","↓","↙","←","↖","↑","↗"];
+      $("compassArrow").textContent=arrows[Math.round(((ang+Math.PI*2)%(Math.PI*2))/(Math.PI/4))%8]; }
+  } else $("compass").style.display="none";
+}
+
+/* ---------- interaction ---------- */
+function facedDoor(){
+  const r=castRay(player.dir);
+  if(r.type===2&&r.dist<1.7) return doorAt(r.cellX,r.cellY);
+  return null;
+}
+function updatePrompt(){
+  const d=facedDoor(); S.facingDoor=d;
+  const el=$("prompt");
+  if(d&&S.mode==="playing"&&!S.paused){
+    el.style.display="block";
+    el.innerHTML = d.status==="broken"
+      ? "このドアは <b>故障中</b>（使えません）"
+      : "<b>E</b>：ドア下をのぞく（+"+(S.perks.peekpro?0:GL.COST.peek)+"）　<b>F</b>：ノック（+"+GL.COST.knock+"）　<b>Space</b>：開ける";
+    if(S.floor===1) guideEvent("nearDoor");
+  } else el.style.display="none";
+  /* nearby hint (sound / presence) */
+  if(S.mode==="playing"){
+    const range=S.perks.ear?4.5:2.6;
+    for(const dd of S.doors){ if(dd.known||dd.status==="broken") continue;
+      const dx=dd.x+0.5-player.x, dy=dd.y+0.5-player.y, dist=Math.hypot(dx,dy);
+      if(dist<range){ const pd=GL.peekData(dd);
+        if(dd.status==="occupied"||dd.status==="queue") showHintOnce(dd,"近くのドアから流水音がする…（使用中の気配）");
+        else showHintOnce(dd,"近くのドアは静かだ…（空きの気配？）");
+        break; } }
+  }
+}
+const hintShown=new Set();
+function showHintOnce(d,text){ const k=d.x+","+d.y+","+S.floor; if(hintShown.has(k)) return; hintShown.add(k); showFeedback(text,1800); }
+
+function doPeek(){
+  const d=S.facingDoor||facedDoor(); if(!d||d.status==="broken") return;
+  if(addGauge(S.perks.peekpro?0:GL.COST.peek*costMul())==="leaked") return;
+  advanceTurns(1);
+  d.known=true; updateObjective();
+  const data=GL.peekData(d);
+  drawGap($("peekCanvas"),data);
+  $("peekText").innerHTML="<b>"+data.sound+"</b><br>判定：<b>"+data.verdict+"</b>"+(data.feet?"<br>足が見えたので、このトイレは使用中です。別のドアを探しましょう。":"<br>明かりも足もないので、空きの可能性が高いです。開けてみましょう。");
+  if(data.feet){ playVoice("voice_hanatenai.mp3"); guideEvent("peekOccupied"); } else guideEvent("peekVacant");
+  S.mode="peek"; showOverlay("peekOverlay");
+}
+function doKnock(){
+  const d=S.facingDoor||facedDoor(); if(!d||d.status==="broken") return;
+  if(addGauge(GL.COST.knock*costMul())==="leaked") return;
+  advanceTurns(1);
+  const r=GL.knockResult(d);
+  if(r.reply){ d.known=true; if(addGauge(GL.COST.knockShock*costMul())==="leaked") return; playVoice("voice_hanatenai.mp3"); guideEvent("peekOccupied"); }
+  else if(d.status==="vacant"){ guideEvent("knockVacant"); }
+  updateObjective();
+  showFeedback("ノック："+r.text+(r.reply?"（ショック +"+GL.COST.knockShock+"）":""),2600);
+}
+function doOpen(){
+  const d=S.facingDoor||facedDoor(); if(!d) return;
+  if(d.status==="broken"){ showFeedback("故障中で開かない",1500); return; }
+  advanceTurns(1);
+  const r=GL.openResult(d);
+  if(r==="success"){ guideEvent("openSuccess"); floorClear(); }
+  else { d.known=true; updateObjective(); playVoice("voice_hanatenai.mp3"); guideEvent("peekOccupied");
+    showFeedback("開けたら使用中だった！！ 大ショック（+"+GL.COST.openShock+"）",2800);
+    addGauge(GL.COST.openShock*costMul()); }
+}
+function doSqueeze(){
+  if(S.mode!=="playing") return;
+  const c=S.perks.squeeze?0:GL.COST.squeeze*costMul();
+  showFeedback("締める…（堪えた）",800);
+  if(addGauge(c)==="leaked") return;
+  advanceTurns(1);
+}
+function doWait(){
+  if(S.mode!=="playing") return;
+  if(addGauge(GL.COST.wait*costMul())==="leaked") return;
+  advanceTurns(1);
+}
+
+/* ---------- floor clear / game over ---------- */
+function floorClear(){
+  S.mode="result";
+  const rank=GL.rankFor(S.gauge,S.juice);
+  S.ranks.push("F"+S.floor+":"+rank);
+  if(S.floor>S.bestFloor){ S.bestFloor=S.floor; localStorage.setItem("analido3d_best",S.bestFloor); }
+  playVoice("voice_move.mp3");
+  $("resultTitle").textContent="アナル移動成功！";
+  $("resultRank").textContent="ランク "+rank;
+  $("resultText").innerHTML="漏れずに空きトイレへたどり着いた！<br>残りゲージ余裕："+Math.round(100-S.gauge)+"% ／ 歩数："+S.steps+"マス";
+  $("recordText").textContent="到達記録："+S.ranks.join("　")+"／ベスト "+S.bestFloor+"F";
+  $("resultBtn").textContent="強化を選んで次のフロアへ";
+  $("retryBtn").classList.add("hidden");
+  showOverlay("resultOverlay");
+}
+function gameOver(){
+  if(S.mode==="over") return;
+  S.mode="over";
+  playVoice("voice_move.mp3");
+  $("resultTitle").textContent="ちょい移動で漏れとるよ";
+  $("resultRank").textContent="💩";
+  $("resultText").innerHTML="便意ゲージが100%になってしまった…<br>到達フロア："+S.floor+"F ／ 歩数："+S.steps+"マス";
+  $("recordText").textContent="到達記録："+S.ranks.join("　")+"／ベスト "+S.bestFloor+"F";
+  $("resultBtn").textContent="タイトルへ戻る";
+  $("retryBtn").classList.remove("hidden");
+  showOverlay("resultOverlay");
+}
+
+/* ---------- overlays ---------- */
+function showOverlay(id){ hideAllOverlays(); $(id).classList.add("show"); }
+function hideAllOverlays(){ document.querySelectorAll(".overlay").forEach(o=>o.classList.remove("show")); }
+function showPerks(){
+  const pool=[...GL.PERKS].sort(()=>Math.random()-0.5).slice(0,3);
+  const list=$("perkList"); list.innerHTML="";
+  for(const p of pool){
+    const b=document.createElement("button"); b.className="perkBtn"; b.type="button";
+    b.innerHTML="<b>"+p.name+"</b><br>"+p.desc+(S.perks[p.id]?"<br>現在："+S.perks[p.id]+"個目":"");
+    b.addEventListener("click",()=>{ applyPerk(p); startFloor(S.floor+1); });
+    list.appendChild(b);
+  }
+  showOverlay("perkOverlay");
+}
+function applyPerk(p){
+  if(p.id==="pants"){ S.pants++; S.perks.pants=(S.perks.pants||0)+1; return; }
+  if(p.id==="muscle"){ S.perks.muscle=(S.perks.muscle||0)+1; return; }
+  S.perks[p.id]=true;
+}
+$("resultBtn").addEventListener("click",()=>{
+  if(S.mode==="result"){ showPerks(); }
+  else { S=newState(); S.started=false; showOverlay("startOverlay"); }
+});
+$("retryBtn").addEventListener("click",()=>{ startFloor(S.floor); });
+let helpReturn=false;
+$("startBtn").addEventListener("click",()=>{
+  if(helpReturn){ helpReturn=false; $("startBtn").textContent="▶ ゲームスタート"; hideAllOverlays(); S.paused=false; return; }
+  S=newState(); S.started=true; startFloor(1);
+});
+$("helpBtn").addEventListener("click",()=>{ if(S.mode==="playing"){ S.paused=true; helpReturn=true; $("startBtn").textContent="▶ 閉じて戻る"; } showOverlay("startOverlay"); });
+$("peekCloseBtn").addEventListener("click",()=>{ hideAllOverlays(); S.mode="playing"; });
+document.addEventListener("click",e=>{ if(e.target&&e.target.tagName==="BUTTON") e.target.blur(); });
+$("pauseBtn").addEventListener("click",()=>{ if(S.mode==="playing"){ S.paused=true; showOverlay("pauseOverlay"); } });
+$("resumeBtn").addEventListener("click",()=>{ hideAllOverlays(); S.paused=false; });
+document.addEventListener("visibilitychange",()=>{ if(document.hidden&&S&&S.mode==="playing"&&!S.paused){ S.paused=true; showOverlay("pauseOverlay"); } });
+
+/* ---------- BGM (SoundCloud playlist, toggle) ---------- */
+let bgmOn=false;
+$("bgmBtn").addEventListener("click",()=>{
+  bgmOn=!bgmOn;
+  $("bgmBtn").textContent=bgmOn?"BGM ON":"BGM OFF";
+  const host=$("bgmHost");
+  if(bgmOn){
+    host.innerHTML='<iframe width="300" height="200" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url='+encodeURIComponent("https://soundcloud.com/bbp6rydls7pe/sets/if0eqjbaxw6v")+'&auto_play=true&hide_related=true&show_comments=false&show_user=false&show_reposts=false&visual=false"></iframe>';
+  } else host.innerHTML="";
+});
+
+/* ---------- input ---------- */
+const keys={};
+addEventListener("keydown",e=>{
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)) e.preventDefault();
+  keys[e.key.toLowerCase()]=true;
+  if(!S||S.mode!=="playing"||S.paused) return;
+  if(e.key.toLowerCase()==="e") doPeek();
+  if(e.key.toLowerCase()==="f") doKnock();
+  if(e.key===" "||e.key==="Enter") doOpen();
+  if(e.key.toLowerCase()==="q") doSqueeze();
+  if(e.key.toLowerCase()==="t") doWait();
+  if(e.key.toLowerCase()==="p"){ S.paused=true; showOverlay("pauseOverlay"); }
+});
+addEventListener("keyup",e=>{ keys[e.key.toLowerCase()]=false; });
+function bindHold(el,prop){
+  const on=e=>{ e.preventDefault(); keys[prop]=true; };
+  const off=e=>{ e.preventDefault(); keys[prop]=false; };
+  el.addEventListener("pointerdown",on); el.addEventListener("pointerup",off); el.addEventListener("pointerleave",off); el.addEventListener("pointercancel",off);
+}
+document.querySelectorAll(".pad button").forEach(b=>bindHold(b,b.dataset.k));
+$("peekBtn").addEventListener("click",()=>{ if(S.mode==="playing"&&!S.paused) doPeek(); });
+$("knockBtn").addEventListener("click",()=>{ if(S.mode==="playing"&&!S.paused) doKnock(); });
+$("openBtn").addEventListener("click",()=>{ if(S.mode==="playing"&&!S.paused) doOpen(); });
+$("squeezeBtn").addEventListener("click",()=>{ if(S.mode==="playing"&&!S.paused) doSqueeze(); });
+/* swipe to turn */
+let touchStart=null;
+view.addEventListener("pointerdown",e=>{ touchStart={x:e.clientX,y:e.clientY}; });
+view.addEventListener("pointermove",e=>{
+  if(!touchStart||!S||S.mode!=="playing") return;
+  const dx=e.clientX-touchStart.x;
+  if(Math.abs(dx)>24){ player.dir+=dx*0.0035; touchStart={x:e.clientX,y:e.clientY}; }
+});
+view.addEventListener("pointerup",()=>{ touchStart=null; });
+
+/* ---------- movement & loop ---------- */
+function tryMove(nx,ny){
+  const r=0.18;
+  function solidAt(px,py){ return cellSolid(Math.floor(px),Math.floor(py))!==0; }
+  let cx=player.x, cy=player.y;
+  if(!solidAt(nx+Math.sign(nx-cx)*r,cy)) cx=nx;
+  if(!solidAt(cx,ny+Math.sign(ny-cy)*r)) cy=ny;
+  const moved=Math.hypot(cx-player.x,cy-player.y);
+  if(moved>0){
+    player.x=cx; player.y=cy; player.distAcc+=moved;
+    while(player.distAcc>=1){
+      player.distAcc-=1;
+      onTileStep([Math.floor(player.x),Math.floor(player.y)]);
+      if(S.mode!=="playing") break;
+    }
+    revealAround();
+  }
+}
+let lastT=0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  const dt=Math.min(0.05,(ts-lastT)/1000||0); lastT=ts;
+  if(!S||S.mode!=="playing"||S.paused) return;
+  const turnSpd=2.6, moveSpd=2.3;
+  if(keys["arrowleft"]||keys["left"]) player.dir-=turnSpd*dt;
+  if(keys["arrowright"]||keys["right"]) player.dir+=turnSpd*dt;
+  let mx=0,my=0;
+  const fx=Math.cos(player.dir), fy=Math.sin(player.dir);
+  const rx=-fy, ry=fx; /* right-hand vector */
+  if(keys["w"]||keys["arrowup"]||keys["fwd"]){ mx+=fx; my+=fy; }
+  if(keys["s"]||keys["arrowdown"]||keys["back"]){ mx-=fx; my-=fy; }
+  if(keys["a"]||keys["strafeL"]){ mx-=rx; my-=ry; }
+  if(keys["d"]||keys["strafeR"]){ mx+=rx; my+=ry; }
+  if(keys["right"]){ player.dir+=turnSpd*dt; }
+  if(keys["left"]){ player.dir-=turnSpd*dt; }
+  const len=Math.hypot(mx,my);
+  if(len>0){ mx=mx/len*moveSpd*dt; my=my/len*moveSpd*dt; tryMove(player.x+mx,player.y+my); }
+  render(); drawMinimap(); updatePrompt();
+}
+S=newState();
+revealNoop();
+function revealNoop(){}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
