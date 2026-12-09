@@ -257,8 +257,19 @@ const heroSubtitles=["TOILET ACCESS DENIED","THE LEGENDARY MOVEMENT","EMERGENCY 
 const voiceFiles=["voice_move.mp3","voice_newsong.mp3","voice_hanatenai.mp3"];
 const heroTitle=$("heroTitle"), heroSub=$("heroSub"), voice=$("heroVoice"), playVoiceButton=$("playVoiceButton");
 let selectedLine=Math.floor(Math.random()*heroLines.length);
-function setHeroLine(i,updateVoice){ selectedLine=i; heroTitle.textContent=heroLines[i]; heroSub.textContent=heroSubtitles[i]; if(updateVoice) voice.src=voiceFiles[i]; }
-setHeroLine(selectedLine,true);
+let voiceUnlocked=false, currentVoiceIndex=-1;
+async function playCurrentVoice(){ try{ voice.pause(); try{ voice.currentTime=0; }catch(e){}
+    await voice.play(); voiceUnlocked=true; if(window.__duckMusic) window.__duckMusic(true);
+  }catch(e){ console.warn("voice play failed:",e); } }
+voice.addEventListener("ended",()=>{ if(window.__duckMusic) window.__duckMusic(false); });
+/* 文字とボイスは常にペアで切り替える。playVoice指定時は、音声が
+   一度でも再生許可済み（voiceUnlocked）なら対応ボイスもその場で再生する */
+function setHeroLine(i,opts){ opts=opts||{}; selectedLine=i;
+  heroTitle.textContent=heroLines[i]; heroSub.textContent=heroSubtitles[i];
+  if(i!==currentVoiceIndex){ currentVoiceIndex=i; voice.src=voiceFiles[i];
+    if(opts.playVoice && voiceUnlocked) playCurrentVoice(); }
+  else if(opts.playVoice && voiceUnlocked){ playCurrentVoice(); } }
+setHeroLine(selectedLine);
 function glitchTitle(){ if(REDUCED) return; heroTitle.classList.remove("glitching"); void heroTitle.offsetWidth; heroTitle.classList.add("glitching"); }
 /* ============ FX PARTICLES ============ */
 const fx=$("fx"), fxCtx=fx.getContext("2d"); let particles=[], fxRunning=false, boomCount=0;
@@ -294,7 +305,13 @@ function applyChaos(on){
   chaosOn=on; document.body.classList.toggle("chaos",chaosOn);
   const btn=$("chaosBtn"); btn.textContent="CHAOS: "+(chaosOn?"ON":"OFF"); btn.classList.toggle("on",chaosOn);
   clearInterval(chaosTimer); chaosTimer=null;
-  if(chaosOn && !REDUCED){ chaosTimer=setInterval(()=>{ setHeroLine(Math.floor(Math.random()*heroLines.length)); glitchTitle();
+  if(chaosOn && !REDUCED){ chaosTimer=setInterval(()=>{
+      /* ボイス再生中に切り替えると途中で切れるので、終わっている時だけ
+         次の文字＋対応ボイスへ切り替える（同じ文言の連続も避ける） */
+      const voicePlaying = !voice.paused && !voice.ended;
+      if(!voicePlaying){ let n=selectedLine; while(n===selectedLine) n=Math.floor(Math.random()*heroLines.length);
+        setHeroLine(n,{playVoice:true}); }
+      glitchTitle();
       document.body.classList.add("shaking"); setTimeout(()=>document.body.classList.remove("shaking"),600); },4000); } }
 $("chaosBtn").addEventListener("click",()=>{ applyChaos(!chaosOn); explode(innerWidth/2,innerHeight/3,chaosOn); });
 applyChaos(true); /* CHAOS is ON from the start; the toggle still turns it OFF */
@@ -375,6 +392,7 @@ const volumeEl=$("volume"), volumeValue=$("volumeValue"), currentTrackLink=$("cu
 let widget=null, scReady=false, scInitStarted=false;
 let sounds=[], currentIndex=0, isPlaying=false, shuffleEnabled=false, shuffleQueue=[], shufflePosition=0, durationMs=0;
 let autoFadePending=false, autoFadeTarget=70;
+let autoplayTrackChosen=false, autoplayStarted=false;
 function formatTime(ms){ const s=Math.floor((ms||0)/1000); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
 function updatePlayState(playing){ isPlaying=playing; playBtn.textContent=playing?"Ⅱ":"▶";
   trackState.textContent=playing?"NOW PLAYING":"PAUSED";
@@ -428,7 +446,9 @@ function ensureMusicInit(){
   const api=document.createElement("script"); api.src="https://w.soundcloud.com/player/api.js";
   api.onload=()=>{ if(!window.SC){ musicStatus.textContent="PLAYER ERROR // API読込失敗"; return; }
     frame.src="https://w.soundcloud.com/player/?url="+encodeURIComponent(PLAYLIST_URL)+"&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false";
-    widget=SC.Widget(frame); bindWidget(); };
+    widget=SC.Widget(frame); bindWidget();
+    /* ボイス再生中は音楽を小さくして声を聞こえやすくする */
+    window.__duckMusic=on=>{ try{ if(widget) widget.setVolume(on?Math.max(0,Math.round(Number(volumeEl.value)*0.25)):Number(volumeEl.value)); }catch(e){} }; };
   api.onerror=()=>{ musicStatus.textContent="PLAYER ERROR // API読込失敗"; };
   document.head.appendChild(api); }
 function bindWidget(){
@@ -448,14 +468,20 @@ function bindWidget(){
     currentTimeEl.textContent=formatTime(pos); }); }
 /* Autoplay start (called only via AudioUnlock sequence) */
 function startPlaylistAutoplay(){ if(!widget||!scReady||!sounds.length) return;
+  /* 二重開始防止：既に開始済みなら何もしない（以前は呼ばれるたびに
+     シャッフルを組み直して別曲へ skip していた＝再生数秒後に曲が変わる原因） */
+  if(autoplayStarted) return;
+  autoplayStarted=true;
   shuffleEnabled=true; shuffleBtn.style.background="linear-gradient(145deg,#00eaff,#176aff)"; shuffleBtn.style.color="#00101b";
-  buildShuffleQueue(false); currentIndex=shuffleQueue[0]??0;
-  autoFadeTarget=Number(volumeEl.value); autoFadePending=true;
+  /* 選曲は初回だけ。skip はここで1回だけしか呼ばない */
+  if(!autoplayTrackChosen){ buildShuffleQueue(false); currentIndex=shuffleQueue[0]??0; autoplayTrackChosen=true;
+    widget.setVolume(0); widget.skip(currentIndex); }
+  autoFadeTarget=Number(volumeEl.value); if(!isPlaying) autoFadePending=true;
   musicStatus.textContent="SHUFFLE AUTOPLAY // INITIALIZING";
-  widget.setVolume(0); widget.skip(currentIndex);
-  /* PLAY event watchdog: if no PLAY within 2.5s, treat as blocked and wait for a gesture */
-  AudioUnlock.armPlayWatchdog(()=>isPlaying,2500);
-  setTimeout(()=>widget.play(),250); }
+  setTimeout(()=>widget.play(),250);
+  /* PLAYが来なければ「再生試行中」だけを解除する。選曲とAudioUnlock側の
+     状態はリセットしないので、再試行でも同じ曲を play するだけで曲は変わらない */
+  setTimeout(()=>{ if(!isPlaying) autoplayStarted=false; },1600); }
 /* Controls */
 playBtn.addEventListener("click",()=>{ ensureMusicInit(); AudioUnlock.noteGesture();
   if(!widget) return; if(isPlaying){ stopVolumeFade(); widget.pause(); } else { stopVolumeFade(); widget.setVolume(Number(volumeEl.value)); widget.play(); } });
@@ -484,7 +510,7 @@ new IntersectionObserver((es,ob)=>es.forEach(en=>{ if(en.isIntersecting){ ensure
 const AudioUnlock=(()=>{
   let unlocked=false, sequenceStarted=false, musicRequested=false, watchdogTimer=null;
   async function tryVoice(){
-    try{ voice.currentTime=0; await voice.play(); return true; }
+    try{ voice.currentTime=0; await voice.play(); voiceUnlocked=true; return true; }
     catch(e){ return false; } }
   function waitVoiceEndOrTimeout(){
     return new Promise(res=>{ let done=false; const finish=()=>{ if(!done){ done=true; res(); } };
@@ -502,15 +528,16 @@ const AudioUnlock=(()=>{
     ensureMusicInit();
     if(scReady) startPlaylistAutoplay(); /* otherwise READY handler calls startMusic again */ }
   function onGesture(){
+    if(unlocked && musicRequested){ if(!isPlaying) startMusic(); return; }
     if(unlocked && !musicRequested){ startMusic(); return; }
     if(!sequenceStarted) runSequence(); }
   /* Single unified listeners: not separate once:true retries per source. */
   window.addEventListener("pointerdown",e=>{ if(e.target && e.target.closest && e.target.closest("#playVoiceButton")) return; onGesture(); });
   window.addEventListener("keydown",onGesture);
-  /* PLAY VOICE: replay the current voice directly. It must NOT go through
-     runSequence (its sequenceStarted guard swallows the click after autoplay)
-     and must NOT reassign voice.src (that reloads the audio and aborts play). */
-  playVoiceButton.addEventListener("click",async()=>{ try{ voice.pause(); voice.currentTime=0; await voice.play(); }catch(e){ console.warn("PLAY VOICE failed:",e); } });
+  /* PLAY VOICE: play the voice paired with the currently displayed line.
+     Direct call only — never through runSequence (its sequenceStarted
+     guard swallows the click after autoplay has run). */
+  playVoiceButton.addEventListener("click",()=>{ playCurrentVoice(); });
   window.addEventListener("load",()=>{ if(!document.hidden) runSequence(); });
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden && musicRequested && !isPlaying) startMusic(); });
   return {
