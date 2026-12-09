@@ -145,11 +145,6 @@ footer p{color:#58657c;font-size:10px;letter-spacing:2px;line-height:2.5}
 .reveal{opacity:0;transform:translateY(35px);transition:opacity.8s ease,transform.8s ease}
 .reveal.visible{opacity:1;transform:translateY(0)}
 #scrollProgress{position:fixed;top:0;left:0;height:2px;width:0%;background:linear-gradient(90deg,var(--blue),var(--cyan),var(--pink));box-shadow:0 0 12px var(--cyan);z-index:110}
-/* UNLOCK OVERLAY */
-#unlockOverlay{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;background:rgba(3,6,17,.72);backdrop-filter:blur(6px)}
-#unlockOverlay.show{display:flex}
-.unlock-btn{padding:28px 42px;border:2px solid var(--cyan);background:rgba(0,80,180,.2);color:#fff;font-family:Orbitron,sans-serif;font-size:clamp(16px,3.4vw,26px);font-weight:900;letter-spacing:4px;text-shadow:0 0 15px var(--cyan);box-shadow:0 0 35px rgba(0,234,255,.5),inset 0 0 35px rgba(0,100,255,.25);animation:unlockPulse 1.1s ease-in-out infinite}
-@keyframes unlockPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 /* CHAOS MODE */
 body.chaos.hero-grid{animation-duration:1.2s}
 body.chaos main,body.chaos footer{animation:hueSpin 6s linear infinite}
@@ -161,7 +156,7 @@ body.chaos.shaking.hero-content{animation:chaosShake.18s steps(2) 3}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 </style>
 </head>
-<body>
+<body class="chaos">
 <div id="scrollProgress"></div>
 <canvas id="stars"></canvas>
 <canvas id="fx"></canvas>
@@ -170,12 +165,11 @@ body.chaos.shaking.hero-content{animation:chaosShake.18s steps(2) 3}
 <div class="mouse-glow" id="mouseGlow"></div>
 <div class="lightning" id="lightning"><svg class="lightning-svg" viewBox="0 0 1000 700" preserveAspectRatio="none"><path d="M500 0 L450 160 L520 145 L390 360 L470 330 L350 570" stroke="white" stroke-width="6" fill="none"/><path d="M450 160 L300 260 L390 360" stroke="#00eaff" stroke-width="4" fill="none"/><path d="M520 145 L680 270 L470 330" stroke="#8b4dff" stroke-width="4" fill="none"/></svg></div>
 <div class="energy-burst" id="energyBurst"></div>
-<div id="unlockOverlay"><button class="unlock-btn" id="unlockBtn" type="button">TAP TO ENTER<br>THE ARCHIVE</button></div>
 <header class="nav">
 <a href="#" class="logo">ANA<span>L</span>IDO</a>
 <nav class="nav-links">
 <a href="#original">ORIGINAL</a><a href="#music">MUSIC</a><a href="#archive">MAD ARCHIVE</a><a href="#about">ABOUT</a>
-<button class="chaos-btn" id="chaosBtn" type="button">CHAOS: OFF</button>
+<button class="chaos-btn on" id="chaosBtn" type="button">CHAOS: ON</button>
 </nav>
 </header>
 <main>
@@ -263,8 +257,8 @@ const heroSubtitles=["TOILET ACCESS DENIED","THE LEGENDARY MOVEMENT","EMERGENCY 
 const voiceFiles=["voice_move.mp3","voice_newsong.mp3","voice_hanatenai.mp3"];
 const heroTitle=$("heroTitle"), heroSub=$("heroSub"), voice=$("heroVoice"), playVoiceButton=$("playVoiceButton");
 let selectedLine=Math.floor(Math.random()*heroLines.length);
-function setHeroLine(i){ selectedLine=i; heroTitle.textContent=heroLines[i]; heroSub.textContent=heroSubtitles[i]; voice.src=voiceFiles[i]; }
-setHeroLine(selectedLine);
+function setHeroLine(i,updateVoice){ selectedLine=i; heroTitle.textContent=heroLines[i]; heroSub.textContent=heroSubtitles[i]; if(updateVoice) voice.src=voiceFiles[i]; }
+setHeroLine(selectedLine,true);
 function glitchTitle(){ if(REDUCED) return; heroTitle.classList.remove("glitching"); void heroTitle.offsetWidth; heroTitle.classList.add("glitching"); }
 /* ============ FX PARTICLES ============ */
 const fx=$("fx"), fxCtx=fx.getContext("2d"); let particles=[], fxRunning=false, boomCount=0;
@@ -294,15 +288,16 @@ function energyFlash(){ if(REDUCED) return; energyBurst.classList.remove("active
 (function scheduleLightning(){ const wait=8000+Math.random()*10000;
   setTimeout(()=>{ if(!document.hidden){ lightningFlash(); if(Math.random()<.5) energyFlash(); } scheduleLightning(); },wait); })();
 addEventListener("load",()=>{ setTimeout(lightningFlash,300); setTimeout(energyFlash,650); setTimeout(lightningFlash,1050); });
-/* ============ CHAOS MODE ============ */
+/* ============ CHAOS MODE (default: ON) ============ */
 let chaosOn=false, chaosTimer=null;
-$("chaosBtn").addEventListener("click",e=>{
-  chaosOn=!chaosOn; document.body.classList.toggle("chaos",chaosOn);
-  e.currentTarget.textContent="CHAOS: "+(chaosOn?"ON":"OFF"); e.currentTarget.classList.toggle("on",chaosOn);
-  explode(innerWidth/2,innerHeight/3,chaosOn);
+function applyChaos(on){
+  chaosOn=on; document.body.classList.toggle("chaos",chaosOn);
+  const btn=$("chaosBtn"); btn.textContent="CHAOS: "+(chaosOn?"ON":"OFF"); btn.classList.toggle("on",chaosOn);
+  clearInterval(chaosTimer); chaosTimer=null;
   if(chaosOn && !REDUCED){ chaosTimer=setInterval(()=>{ setHeroLine(Math.floor(Math.random()*heroLines.length)); glitchTitle();
-      document.body.classList.add("shaking"); setTimeout(()=>document.body.classList.remove("shaking"),600); },4000); }
-  else { clearInterval(chaosTimer); } });
+      document.body.classList.add("shaking"); setTimeout(()=>document.body.classList.remove("shaking"),600); },4000); } }
+$("chaosBtn").addEventListener("click",()=>{ applyChaos(!chaosOn); explode(innerWidth/2,innerHeight/3,chaosOn); });
+applyChaos(true); /* CHAOS is ON from the start; the toggle still turns it OFF */
 /* ============ STARS (DPR<=1.5, pause when hidden, fewer on mobile) ============ */
 const canvas=$("stars"), ctx=canvas.getContext("2d"); let stars=[];
 function resizeCanvas(){ const dpr=Math.min(devicePixelRatio||1,1.5);
@@ -478,16 +473,16 @@ new IntersectionObserver((es,ob)=>es.forEach(en=>{ if(en.isIntersecting){ ensure
 <script>
 "use strict";
 /* =========================================================
-   AudioUnlock: single manager for ALL autoplay.
-   - One gesture handler only (pointerdown + keydown share it).
-   - Order: hero voice first -> music after voice ends or 6s max.
+   AudioUnlock: single internal manager for ALL autoplay.
+   - No entry overlay / unlock button is shown, ever.
+   - Autoplay is attempted on page load: hero voice first,
+     then music after the voice ends or 6s max.
+   - If the browser blocks autoplay, the first user gesture
+     (pointerdown + keydown share one handler) retries it.
    - Never starts anything while the tab is hidden.
    ========================================================= */
 const AudioUnlock=(()=>{
-  const overlay=$("unlockOverlay");
   let unlocked=false, sequenceStarted=false, musicRequested=false, watchdogTimer=null;
-  function showOverlay(){ overlay.classList.add("show"); }
-  function hideOverlay(){ overlay.classList.remove("show"); }
   async function tryVoice(){
     try{ voice.currentTime=0; await voice.play(); return true; }
     catch(e){ return false; } }
@@ -497,8 +492,8 @@ const AudioUnlock=(()=>{
   async function runSequence(){
     if(sequenceStarted||document.hidden) return; sequenceStarted=true;
     const ok=await tryVoice();
-    if(!ok){ showOverlay(); sequenceStarted=false; return; }
-    hideOverlay(); unlocked=true; explode(innerWidth/2,innerHeight/2,true);
+    if(!ok){ sequenceStarted=false; return; } /* blocked: no UI shown; first gesture retries */
+    unlocked=true; explode(innerWidth/2,innerHeight/2,true);
     await waitVoiceEndOrTimeout();
     startMusic(); }
   function startMusic(){
@@ -510,10 +505,12 @@ const AudioUnlock=(()=>{
     if(unlocked && !musicRequested){ startMusic(); return; }
     if(!sequenceStarted) runSequence(); }
   /* Single unified listeners: not separate once:true retries per source. */
-  window.addEventListener("pointerdown",onGesture);
+  window.addEventListener("pointerdown",e=>{ if(e.target && e.target.closest && e.target.closest("#playVoiceButton")) return; onGesture(); });
   window.addEventListener("keydown",onGesture);
-  $("unlockBtn").addEventListener("click",onGesture);
-  playVoiceButton.addEventListener("click",()=>{ setHeroLine(selectedLine); runSequence(); });
+  /* PLAY VOICE: replay the current voice directly. It must NOT go through
+     runSequence (its sequenceStarted guard swallows the click after autoplay)
+     and must NOT reassign voice.src (that reloads the audio and aborts play). */
+  playVoiceButton.addEventListener("click",async()=>{ try{ voice.pause(); voice.currentTime=0; await voice.play(); }catch(e){ console.warn("PLAY VOICE failed:",e); } });
   window.addEventListener("load",()=>{ if(!document.hidden) runSequence(); });
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden && musicRequested && !isPlaying) startMusic(); });
   return {
@@ -521,7 +518,7 @@ const AudioUnlock=(()=>{
     startMusic,
     noteGesture:onGesture,
     armPlayWatchdog(isPlayingFn,ms){ clearTimeout(watchdogTimer);
-      watchdogTimer=setTimeout(()=>{ if(!isPlayingFn()){ unlocked=false; musicRequested=false; sequenceStarted=false; showOverlay(); } },ms); }
+      watchdogTimer=setTimeout(()=>{ if(!isPlayingFn()){ unlocked=false; musicRequested=false; sequenceStarted=false; } },ms); }
   };
 })();
 </script>
