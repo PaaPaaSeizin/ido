@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>転調した！ for YouTube Music</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    background: #0b0b12; color: #f2f2f8; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+    background-image:
+      radial-gradient(600px 400px at 20% 10%, rgba(124,92,255,.35), transparent 60%),
+      radial-gradient(600px 400px at 85% 90%, rgba(0,200,255,.28), transparent 60%);
+  }
+  .card {
+    max-width: 640px; width: 100%; padding: 40px 36px; border-radius: 24px;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14);
+    backdrop-filter: blur(14px); box-shadow: 0 24px 60px rgba(0,0,0,.5);
+  }
+  h1 {
+    font-size: 34px; line-height: 1.25; margin-bottom: 8px;
+    background: linear-gradient(90deg, #7cc4ff, #b18cff, #ff8ad8);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { color: #b9b9cc; margin-bottom: 24px; }
+  h2 { font-size: 17px; margin: 26px 0 10px; }
+  p, li { line-height: 1.8; color: #e4e4f0; font-size: 15px; }
+  ul { padding-left: 20px; }
+  a { color: #7cc4ff; }
+  .note { margin-top: 28px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.14); font-size: 13px; color: #a8a8bd; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>転調した！<br>for YouTube Music</h1>
+  <p class="sub">YouTube Musicで曲が転調した瞬間に、声を重ねてお知らせするChrome拡張機能（個人利用）</p>
+
+  <h2>できること</h2>
+  <ul>
+    <li>再生中の曲の転調ポイントを検出して、曲を止めずに声を重ねて再生</li>
+    <li>オンラインの楽曲データベースと音声解析を組み合わせて判定</li>
+    <li>一度聴いた曲は転調ポイントを学習して、次回から正確に同期</li>
+    <li>シーク・曲送り・一時停止に対応</li>
+  </ul>
+
+  <h2>使い方</h2>
+  <ul>
+    <li>拡張機能を読み込んで、YouTube Musicを開く</li>
+    <li>拡張アイコンをクリックして開始</li>
+    <li>転調したら声が流れます</li>
+  </ul>
+
+  <p class="note">
+    曲のキー・BPMデータの取得に
+    <a href="https://getsongbpm.com" target="_blank" rel="noopener">GetSongBPM.com</a>
+    のAPIを利用しています。
+  </p>
+</div>
+</body>
+</html>
